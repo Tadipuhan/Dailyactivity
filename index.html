@@ -1437,54 +1437,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #td-desktop-access-notice button:focus-visible{outline:3px solid #b18acb;outline-offset:4px}
 @media print{#td-desktop-access-notice{display:none!important}}
 </style>
-<script id="td-desktop-access-guard">(function installTadicobaDesktopGuard(){
-  'use strict';
-  if(window.__tadicobaDesktopGuardInstalled)return;
-  window.__tadicobaDesktopGuardInstalled=true;
-  var attempts=0,notice=null,reasonNode=null,detailNode=null,previousFocus=null;
-  function desktop(){return window.matchMedia && window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;}
-  function createNotice(){
-    if(notice)return;
-    notice=document.createElement('dialog');notice.id='td-desktop-access-notice';
-    notice.setAttribute('aria-labelledby','td-access-title');
-    notice.setAttribute('aria-describedby','td-access-reason td-access-detail');
-    notice.innerHTML='<div class="td-access-content"><span class="td-access-badge">Tadicoba · Pemberitahuan</span><h2 id="td-access-title">Akses ini dibatasi</h2><p id="td-access-reason"></p><p id="td-access-detail"></p><button type="button" autofocus>Mengerti, lanjut belajar</button></div>';
-    document.body.appendChild(notice);
-    reasonNode=notice.querySelector('#td-access-reason');detailNode=notice.querySelector('#td-access-detail');
-    notice.querySelector('button').addEventListener('click',function(){
-      if(typeof notice.close==='function')notice.close();else notice.removeAttribute('open');
-    });
-    notice.addEventListener('close',function(){if(previousFocus && previousFocus.isConnected)previousFocus.focus();});
-  }
-  function deny(event,reason){
-    event.preventDefault();event.stopImmediatePropagation();attempts++;
-    function show(){
-      createNotice();
-      reasonNode.textContent=reason;
-      detailNode.textContent=attempts>1?'Permintaan kembali ditolak. Silakan lanjutkan belajar melalui menu yang tersedia.':'Silakan gunakan menu belajar yang tersedia. Pembatasan ini berlaku untuk pelajaran Jepang dan Inggris.';
-      if(!notice.open){
-        previousFocus=document.activeElement;
-        if(typeof notice.showModal==='function')notice.showModal();else notice.setAttribute('open','');
-      }
-      notice.querySelector('button').focus();
-    }
-    if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true});
-  }
-  window.addEventListener('contextmenu',function(event){
-    if(desktop())deny(event,'Menu klik kanan dinonaktifkan pada tampilan desktop Tadicoba.');
-  },true);
-  window.addEventListener('keydown',function(event){
-    if(!desktop())return;
-    var key=String(event.key||'').toLowerCase();
-    var inspect=key==='f12' || (event.ctrlKey && event.shiftKey && ['i','j','c','k'].includes(key)) || (event.metaKey && event.altKey && ['i','j','c'].includes(key));
-    var source=key==='u' && !event.shiftKey && ((event.ctrlKey && !event.altKey) || event.metaKey);
-    var menu=key==='contextmenu'||(event.shiftKey && key==='f10');
-    if(inspect)deny(event,'Pintasan Inspect / Developer Tools dinonaktifkan di halaman ini.');
-    else if(source)deny(event,'Pintasan untuk melihat sumber halaman dinonaktifkan di halaman ini.');
-    else if(menu)deny(event,'Menu klik kanan dinonaktifkan pada tampilan desktop Tadicoba.');
-  },true);
-})();
-</script>
+
 <style id="td-studio-layout-fix-v34">
 /* Keep the Studio grid strictly two children: day rail and study content. */
 #compass-v2 #quizpanel{grid-template-columns:210px minmax(0,1fr);min-width:0;max-width:100%}
@@ -1674,6 +1627,88 @@ html[data-td-furigana=on] #td-focus-reader rt{display:ruby-text!important;visibi
  }
 }
 </style>
+<style id="td-study-review-style">
+#compass-v2 .td-review-dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-bottom:18px}
+#compass-v2:has(nav [data-page="overview"][aria-pressed="false"]) .td-review-dashboard{display:none}
+.td-review-dashboard h2{font-size:1.1rem;margin:0 0 6px}
+.td-review-dashboard p{margin:0 0 10px}
+#td-study-review{width:min(680px,calc(100% - 24px));max-height:90dvh;border:1px solid var(--line,#cbb6dc);border-radius:20px;background:var(--panel,#fbf8ff);color:var(--text,#29203b);padding:0;overflow:hidden}
+#td-study-review[open]{display:flex;flex-direction:column}
+#td-study-review::backdrop{background:#1e132b80}
+#td-study-review header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line,#cbb6dc)}
+#td-review-title{font-size:1.15rem;margin:0}
+#td-study-review .td-review-body{overflow:auto;padding:18px;overscroll-behavior:contain}
+#td-study-review fieldset{min-width:0;margin:12px 0;border:1px solid var(--line,#cbb6dc);border-radius:12px}
+#td-study-review .mc-option{display:flex;align-items:center;gap:10px;padding:10px}
+#td-study-review button{cursor:pointer;padding:8px 12px;border:1px solid #ae95c8;border-radius:9px;background:var(--panel,#f5edff);color:inherit;font:inherit}
+#td-study-review button.primary{background:#65429b;color:#fff}
+#td-study-review .editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.td-ui-language{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:4px 8px;border:1px solid #997ab0;border-radius:999px;background:#f4ebff;color:#352146;font:600 12px/1.35 system-ui;cursor:pointer;min-height:34px}
+.td-ui-language [data-active=true]{background:#65429b;color:white;border-radius:999px;padding:4px 6px}
+#compass-v2 #td-resume[hidden]{display:none!important}
+@media(max-width:760px){
+  #td-english .tde-header:has(.td-ui-language){flex-wrap:wrap;gap:8px}
+}
+
+</style>
+<script id="td-dynamic-messages">
+(() => {
+  const messages = {
+    resumeJapanese: ['Lanjutkan Bahasa Jepang →','日本語の学習を続ける →'],
+    resumeEnglish: ['Lanjutkan Bahasa Inggris · {level} · Day {day} →','英語の学習を続ける · {level} · {day}日目 →'],
+    kanjiReading: ['Contoh ini: {word} · {type}','この例での読み方：{word}・{type}'],
+    kanjiMissing: ['Contoh penggunaan belum tersedia untuk kanji ini.','この漢字の用例はまだありません。'],
+    strokeMissing: ['Animasi goresan belum tersedia untuk kanji ini.','この漢字の筆順アニメーションはまだありません。'],
+    quizItem: ['Hari ke {day} · Soal {question} · {category}','{day}日目・第{question}問・{category}'],
+    readingRange: ['Bacaan untuk nomor {range}','第{range}問の読解文'],
+    printReady: ['Siap dicetak. Pilih printer atau Simpan sebagai PDF di jendela cetak.','印刷の準備ができました。プリンターまたは「PDFとして保存」を選んでください。'],
+    printPreparing: ['Menyiapkan huruf Jepang…','日本語フォントを準備しています…'],
+    englishModules: ['7 modul per level · progres terpisah','各レベル7レッスン・進捗はレベルごとに保存'],
+    englishSaved: ['Progres Inggris tersimpan di browser ini.','英語コースの進捗はこのブラウザに保存されます。']
+  };
+  const bindings = new WeakMap();
+  const language = () => window.tadicobaUI?.language ||
+    (document.documentElement.lang === 'ja' ? 'ja' : 'id');
+  function format(key, args, lang = language()) {
+    const ja = lang === 'ja';
+    return messages[key][Number(ja)].replace(/\{(\w+)\}/g, (_, name) => {
+      const value = String(args[name] ?? '');
+      if (!ja) return value;
+      if (name === 'type') return value === 'On’yomi' ? '音読み' : '訓読み';
+      return name === 'category' ? window.tadicobaUI?.t(value) ?? value : value;
+    });
+  }
+  function paint(node, lang) {
+    const {key, args} = bindings.get(node);
+    const value = format(key, args, lang);
+    if (node.textContent !== value) node.textContent = value;
+    node.lang = lang;
+  }
+  function bind(node, key, args = {}) {
+    bindings.set(node,{key,args});
+    node.dataset.tdMessage = key;
+    paint(node, language());
+  }
+  function refresh(root, lang = language()) {
+    const elements = root.querySelectorAll('[data-td-message]');
+    for (const node of elements) if (bindings.has(node)) paint(node, lang);
+  }
+  document.addEventListener('tadicoba:ui-language', () => refresh(document));
+  function clone(node) {
+    const copy = node.cloneNode(true);
+    const message = bindings.get(node);
+    if (message) bind(copy,message.key,message.args);
+    return copy;
+  }
+  function unbind(node) {
+    bindings.delete(node);
+    delete node.dataset.tdMessage;
+    node.removeAttribute('lang');
+  }
+  window.tdMessages = {bind, clone, unbind, format, refresh};
+})();
+
+</script>
 </head>
 <body>
 <script type="application/json" id="codex-visualization-widget-state">{}</script>
@@ -2016,7 +2051,7 @@ form.querySelector('#delete-edit').addEventListener('click',()=>{if(!editorTarge
 refreshLists();update();monthly();
 const storageKey='daily-compass-agendas-v1';
 function saveWorkspace(){try{const rows=selector=>qa(selector).map(el=>{const row=el.closest('.task'),copy=row.cloneNode(true);copy.querySelectorAll('button').forEach(b=>b.remove());copy.dataset.agenda=JSON.stringify(row._agenda);const checkbox=copy.querySelector('input');if(el.checked)checkbox.setAttribute('checked','');else checkbox.removeAttribute('checked');return copy.outerHTML});localStorage.setItem(storageKey,JSON.stringify({daily:rows('.dailycheck'),study:rows('.lessoncheck'),reflection:q('#dailyreflection').value,monthlyReflection:q('#monthreflection').value}));q('.footnote').textContent='Agenda dan jawaban tersimpan di browser ini. Absensi dari jawaban terkirim. Jawaban pilihan ganda dinilai otomatis.'}catch(e){q('.footnote').textContent='Penyimpanan browser tidak tersedia. Perubahan hanya berlaku selama halaman terbuka.'}}
-root.addEventListener('change',()=>queueMicrotask(saveWorkspace));root.addEventListener('submit',()=>queueMicrotask(saveWorkspace));root.addEventListener('click',e=>{if(e.target.closest('#delete-edit')||e.target.textContent==='Urungkan')queueMicrotask(saveWorkspace)});root.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')saveWorkspace()});
+root.addEventListener('change',()=>queueMicrotask(saveWorkspace));root.addEventListener('submit',()=>queueMicrotask(saveWorkspace));root.addEventListener('click',e=>{if(e.target.closest('#delete-edit')||['Urungkan','元に戻す'].includes(e.target.textContent.trim()))queueMicrotask(saveWorkspace)});root.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')saveWorkspace()});
 
 // Original written exercises, with attendance separate from grading.
 const quizPanel=document.createElement('section');quizPanel.id='quizpanel';quizPanel.className='box japan-only';
@@ -2104,9 +2139,9 @@ function flashMatches(c){const level=q('#flashlevel').value,type=q('#flashtype')
 function updateFlashMastery(){q('#flashmastery').textContent=flashCards.filter(c=>flashMarks[c.id]?.rating==='good').length+' / '+flashCards.length+' ditandai ingat'}
 function sessionSummary(){const a=[...sessionRatings.values()];q('#flashsession').textContent='Sesi ini: '+a.length+' dinilai · '+a.filter(x=>x==='good').length+' ingat · '+a.filter(x=>x==='hard').length+' ragu · '+a.filter(x=>x==='again').length+' ulangi';q('#flashbar').style.width=(flashDeck.length?sessionRatings.size/flashDeck.length*100:0)+'%';updateFlashMastery()}
 function renderFlash(){const c=flashDeck[flashIndex],stage=q('#flashstage');q('#flashprev').disabled=flashIndex===0||!flashDeck.length;q('#flashskip').disabled=!c;qa('[data-rate]').forEach(b=>b.disabled=!c||!flashFlipped);if(!c){stage.innerHTML='<div class="flash-end"><h3>'+(!flashDeck.length?'Tidak ada kartu yang cocok.':'Sesi selesai.')+'</h3><p>'+(!flashDeck.length?'Ubah level atau kelompok kartu, lalu mulai lagi.':'Kartu yang dilewati tidak dinilai. Pilih Ulangi / ragu untuk latihan berikutnya, lalu mulai sesi baru.')+'</p></div>';q('#flashcount').textContent=flashDeck.length?flashDeck.length+' kartu dalam sesi':'';sessionSummary();return}const reverse=q('#flashdirection').value==='id';stage.innerHTML=`<button type="button" id="flashface" class="flash-face ${flashFlipped?'is-flipped':''}" aria-expanded="${flashFlipped}" aria-label="${escapeHTML((flashFlipped?c.word+' — '+c.reading+' — '+c.meaning:reverse?c.meaning:c.word)+(flashFlipped?'. Tutup jawaban':'. Balik kartu untuk melihat jawaban'))}"><span class="flash-meta">${c.levels.join(' / ')} · ${c.type==='kanji'?'KANJI':'KOTOBA'} · ${flashIndex+1} / ${flashDeck.length}</span><span class="flash-prompt ${reverse?'meaning-prompt':''}">${escapeHTML(flashFlipped?c.word:reverse?c.meaning:c.word)}</span>${flashFlipped?`<span class="flash-reading">${escapeHTML(c.reading)}</span><span class="flash-meaning">${escapeHTML(c.meaning)}</span>${c.example?'<span class="flash-example">Contoh: '+escapeHTML(c.example)+'</span>':''}`:`<span class="flash-hint">${reverse?'Sebutkan kata Jepang dan bacaannya.':'Sebutkan arti dan bacaannya.'}<br>Ketuk kartu / tekan Enter untuk membuka.</span>`}</button>`;q('#flashface').addEventListener('click',()=>{flashFlipped=!flashFlipped;renderFlash();q('#flashface')?.focus()});q('#flashcount').textContent=(flashIndex+1)+' / '+flashDeck.length+' kartu';sessionSummary()}
-function startFlash(){flashChoicesCache.clear();flashDeck=flashCards.filter(flashMatches);for(let i=flashDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flashDeck[i],flashDeck[j]]=[flashDeck[j],flashDeck[i]]}const limit=+q('#flashlimit').value;if(limit)flashDeck=flashDeck.slice(0,limit);flashIndex=0;flashFlipped=false;sessionRatings=new Map();q('#flashnotice').textContent=flashDeck.length+' kartu dipilih. Pilih satu dari empat jawaban.';renderFlash()}
+function startFlash(){streak=0;bestStreak=0;pendingChoice=null;flashChoicesCache.clear();flashDeck=flashCards.filter(flashMatches);for(let i=flashDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flashDeck[i],flashDeck[j]]=[flashDeck[j],flashDeck[i]]}const limit=+q('#flashlimit').value;if(limit)flashDeck=flashDeck.slice(0,limit);flashIndex=0;flashFlipped=false;sessionRatings=new Map();q('#flashnotice').textContent=flashDeck.length+' kartu dipilih. Pilih satu dari empat jawaban.';renderFlash();openPocket()}
 q('#flashstart').addEventListener('click',startFlash);['flashlevel','flashtype','flashscope','flashdirection','flashlimit'].forEach(id=>q('#'+id).addEventListener('change',()=>{flashDeck=[];flashIndex=0;flashFlipped=false;sessionRatings=new Map();renderFlash();q('#flashnotice').textContent='Filter berubah. Klik Mulai / acak sesi. Progres yang sudah dinilai tetap tersimpan.'}));
-q('#flashprev').addEventListener('click',()=>{if(flashIndex>0){flashIndex--;flashFlipped=false;renderFlash()}});q('#flashskip').addEventListener('click',()=>{if(flashIndex<flashDeck.length){flashIndex++;flashFlipped=false;renderFlash()}});
+q('#flashprev').addEventListener('click',()=>{if(flashIndex>0){pendingChoice=null;flashIndex--;flashFlipped=false;renderFlash()}});q('#flashskip').addEventListener('click',advanceCard);
 qa('[data-rate]').forEach(b=>b.addEventListener('click',()=>{const c=flashDeck[flashIndex];if(!c||!flashFlipped)return;const rating=b.dataset.rate,days={again:1,hard:2,good:4}[rating],due=new Date();due.setDate(due.getDate()+days);const dueKey=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0');flashMarks[c.id]={rating,reviews:(flashMarks[c.id]?.reviews||0)+1,last:new Date().toISOString(),due:dueKey};sessionRatings.set(c.id,rating);saveLearning(flashKey,flashMarks,q('#flashnotice'));flashIndex++;flashFlipped=false;renderFlash()}));
 q('#learningexport').addEventListener('click',()=>{const data={format:'daily-compass-learning',version:1,n5:kanjiMarks,n4:n4Marks,vocab:vocabMarks,flash:flashMarks},url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='Daily-Compass-Progres-Belajar-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 q('#learningimport').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>5000000)throw Error();const data=JSON.parse(await f.text());if(data.format!=='daily-compass-learning'||data.version!==1)throw Error();const sets=[[data.n5,new Set(kanjiData.map(r=>String(r.id)))],[data.n4,new Set(n4Kanji.map(r=>String(r.id)))],[data.vocab,new Set(kotoba.map(r=>r.id))]];for(const [obj,ids]of sets){if(!obj||typeof obj!=='object'||Array.isArray(obj)||Object.entries(obj).some(([k,v])=>!ids.has(k)||!['new','review','fluent'].includes(v)))throw Error()}if(!data.flash||typeof data.flash!=='object'||Array.isArray(data.flash)||Object.entries(data.flash).some(([k,v])=>!cardMap.has(k)||!v||!['again','hard','good'].includes(v.rating)||!Number.isInteger(v.reviews)||v.reviews<1||typeof v.last!=='string'||!Number.isFinite(Date.parse(v.last))||typeof v.due!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.due)))throw Error();kanjiMarks={...data.n5,...kanjiMarks};n4Marks={...data.n4,...n4Marks};vocabMarks={...data.vocab,...vocabMarks};for(const[k,v]of Object.entries(data.flash)){if(!flashMarks[k]||flashMarks[k].last<v.last)flashMarks[k]=v}let ok=true;for(const[k,v]of[[kanjiStorageKey,kanjiMarks],[n4Key,n4Marks],[vocabKey,vocabMarks],[flashKey,flashMarks]])if(!saveLearning(k,v,q('#flashnotice')))ok=false;renderKanji();renderN4();renderVocab();updateFlashMastery();if(ok)q('#flashnotice').textContent='Progres digabung. Penanda lokal dipertahankan; penilaian flashcard terbaru dipakai.'}catch(err){q('#flashnotice').textContent='Cadangan tidak valid. Progres lama tetap dipertahankan.'}finally{e.target.value=''}});
@@ -2146,7 +2181,14 @@ function renderExercise(forceStart=false){const host=q('#quizworkspace'),key=dra
 host.innerHTML=`<form id="quizform" data-draft-key="${escapeHTML(key)}"><div class="boxhead"><p class="caption">Adaptasi pilihan ganda dari ${escapeHTML(day.source)} · 40 soal · 4 pilihan · nilai otomatis</p><span id="answercount" class="badge"></span></div><div class="quizquestions">${items.map((it,i)=>`${i===Number((String(day.readingRange||"31–35").match(/\d+/)||["31"])[0])-1?`<details open class="reading"><summary>Bacaan untuk nomor ${day.readingRange||"31–35"}</summary><p>${escapeHTML(day.reading).replace(/\n/g,'<br>')}</p></details>`:""}<fieldset class="quizquestion mc-question" data-question="${i}"><legend><b>${i+1}.</b> ${escapeHTML(it.q)}</legend><div class="mc-options">${draft.orders[i].map((index,pos)=>`<label class="mc-option"><input type="radio" name="answer${i}" data-answer="${i}" value="${escapeHTML(it.options[index])}" required ${draft.answers[i]===it.options[index]?'checked':''}><span class="choice-letter">${'ABCD'[pos]}</span><span>${escapeHTML(it.options[index])}</span></label>`).join('')}</div></fieldset>`).join('')}</div><div class="editor-actions"><button class="edit-action primary" type="submit">Kirim 40 jawaban & catat hadir</button><span class="caption">Jawaban benar dan pembahasan ditampilkan setelah dikirim.</span></div></form>`;countAnswers();const f=q('#quizform');f.addEventListener('change',()=>{const next=structuredClone(quizState);next.drafts[key]={...next.drafts[key],answers:items.map((_,i)=>f.querySelector('input[name="answer'+i+'"]:checked')?.value||'')};if(persistQuiz(next))quizMessage('Draf pilihan tersimpan.');countAnswers()});f.addEventListener('submit',e=>{e.preventDefault();const answers=items.map((_,i)=>f.querySelector('input[name="answer'+i+'"]:checked')?.value||'');const missing=answers.findIndex(x=>!x);if(missing>=0){f.querySelector('[data-question="'+missing+'"] input').focus();quizMessage('Jawab semua 40 soal sebelum mengirim.');return}saveActiveTime();const current=quizState.drafts[key]||draft;const result={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),day:selectedDay,date:todayKey(),submitted:new Date().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,started:current.started,activeMs:current.activeMs||0,answers,marks:answers.map((a,i)=>a===items[i].options[0]?1:0),format:'mcq-v1',type:selectedAttempts().length?'Pengulangan':'Soal baru'};const next=structuredClone(quizState);next.attempts.push(result);delete next.drafts[key];if(!persistQuiz(next))return;quizMessage('Hadir tercatat untuk '+result.date+'. Nilai: '+Math.round(result.marks.reduce((s,x)=>s+x,0)/40*100)+'%.');renderExercise();renderQuizHistory();update();monthly();window.dispatchEvent(new CustomEvent('tadicoba-nao',{detail:{state:5,text:'Latihan selesai. Baca pembahasan dan ulangi soal yang masih salah.'}}));q('#quizhistory').scrollIntoView({behavior:'smooth',block:'start'})})}
 function countAnswers(){const c=q('#answercount');if(c)c.textContent=qa('#quizform input[data-answer]:checked').length+' / 40 terjawab'}
 function saveActiveTime(){const now=Date.now(),elapsed=now-activeTick;activeTick=now;const key=q('#quizform')?.dataset.draftKey||draftKey(),draft=quizState.drafts[key];if(document.documentElement.dataset.tdCourse==='jp'&&draft&&q('#quizform')&&!document.hidden&&q('nav [data-page=japan]').getAttribute('aria-pressed')==='true'){const next=structuredClone(quizState);next.drafts[key].activeMs=(draft.activeMs||0)+Math.max(0,Math.min(elapsed,15000));persistQuiz(next)}}
-function renderQuizHistory(){const host=q('#quizhistory');host.innerHTML='<h3 style="margin-top:22px">Riwayat Day '+selectedDay+'</h3>';const attempts=selectedAttempts().slice().reverse();if(!attempts.length){host.insertAdjacentHTML('beforeend','<p class="notice">Belum ada jawaban dikirim.</p>');return}attempts.forEach((a,ix)=>{const g=attemptGrade(a),mc=a.format==='mcq-v1',wrap=document.createElement('details');wrap.open=ix===0;wrap.className='attempt';wrap.innerHTML=`<summary>${escapeHTML(a.date)} · ${escapeHTML(a.type)} · Hadir · ${g.pending?g.pending+' perlu koreksi':g.score+'% · '+(g.score>=80?'Tuntas':'Perlu remedial')}</summary><p class="caption">${escapeHTML(new Date(a.submitted).toLocaleString('id-ID'))} · ${Math.round(a.activeMs/60000)} menit aktif · ${g.correct}/40 benar · ${mc?'Pilihan ganda, dinilai otomatis.':'Riwayat jawaban tertulis lama; koreksi mandiri.'}</p>${quizBank[a.day-1].items.map((it,i)=>`<div class="review-question ${a.marks[i]===1?'answer-correct':a.marks[i]===0?'answer-wrong':''}"><p><b>${i+1}.</b> ${escapeHTML(mc?mcQuizBank[a.day-1][i].q:it.q)}</p><p>Jawabanmu: ${escapeHTML(a.answers[i])} <b>${a.marks[i]===1?'✓ Benar':a.marks[i]===0?'✕ Salah':'Perlu diperiksa'}</b></p><p>Kunci: ${escapeHTML(mc?mcQuizBank[a.day-1][i].options[0]:it.answer)}</p><p class="caption">${escapeHTML(it.explanation)}</p>${mc?'':`<label>Koreksi riwayat lama <select data-attempt="${escapeHTML(a.id)}" data-mark="${i}"><option value="" ${a.marks[i]===null?'selected':''}>Perlu diperiksa</option><option value="1" ${a.marks[i]===1?'selected':''}>Benar / setara</option><option value="0" ${a.marks[i]===0?'selected':''}>Perlu diulang</option></select></label>`}</div>`).join('')}`;host.append(wrap)});host.querySelectorAll('[data-mark]').forEach(el=>el.addEventListener('change',()=>{const next=structuredClone(quizState),a=next.attempts.find(x=>x.id===el.dataset.attempt);if(a?.format==='mcq-v1')return;a.marks[+el.dataset.mark]=el.value===''?null:+el.value;if(persistQuiz(next)){renderQuizHistory();update();monthly()}}))}
+function renderQuizHistory(){const host=q('#quizhistory');host.innerHTML='<h3 style="margin-top:22px">Riwayat Day '+selectedDay+'</h3>';const attempts=selectedAttempts().slice().reverse();if(!attempts.length){host.insertAdjacentHTML('beforeend','<p class="notice">Belum ada jawaban dikirim.</p>');return}attempts.forEach((a,ix)=>{const g=attemptGrade(a),mc=a.format==='mcq-v1',wrap=document.createElement('details');wrap.open=ix===0;wrap.className='attempt';wrap.innerHTML=`<summary>${escapeHTML(a.date)} · ${escapeHTML(a.type)} · Hadir · ${g.pending?g.pending+' perlu koreksi':g.score+'% · '+(g.score>=80?'Tuntas':'Perlu remedial')}</summary><p class="caption">${escapeHTML(new Date(a.submitted).toLocaleString('id-ID'))} · ${Math.round(a.activeMs/60000)} menit aktif · ${g.correct}/40 benar · ${mc?'Pilihan ganda, dinilai otomatis.':'Riwayat jawaban tertulis lama; koreksi mandiri.'}</p>${quizBank[a.day-1].items.map((it,i)=>`<div class="review-question ${a.marks[i]===1?'answer-correct':a.marks[i]===0?'answer-wrong':''}"><p><b>${i+1}.</b> ${escapeHTML(mc?mcQuizBank[a.day-1][i].q:it.q)}</p><p>Jawabanmu: ${escapeHTML(a.answers[i])} <b>${a.marks[i]===1?'✓ Benar':a.marks[i]===0?'✕ Salah':'Perlu diperiksa'}</b></p><p>Kunci: ${escapeHTML(mc?mcQuizBank[a.day-1][i].options[0]:it.answer)}</p><p class="caption">${escapeHTML(it.explanation)}</p>${mc?'':`<label>Koreksi riwayat lama <select data-attempt="${escapeHTML(a.id)}" data-mark="${i}"><option value="" ${a.marks[i]===null?'selected':''}>Perlu diperiksa</option><option value="1" ${a.marks[i]===1?'selected':''}>Benar / setara</option><option value="0" ${a.marks[i]===0?'selected':''}>Perlu diulang</option></select></label>`}</div>`).join('')}`;if(mc && a.marks.includes(0)){
+ const retry = document.createElement('button');
+ retry.type = 'button';
+ retry.className = 'edit-action primary';
+ retry.dataset.retryAttempt = a.id;
+ retry.textContent = 'Ulangi soal yang salah';
+ wrap.querySelector('.caption').after(retry);
+}host.append(wrap)});host.querySelectorAll('[data-mark]').forEach(el=>el.addEventListener('change',()=>{const next=structuredClone(quizState),a=next.attempts.find(x=>x.id===el.dataset.attempt);if(a?.format==='mcq-v1')return;a.marks[+el.dataset.mark]=el.value===''?null:+el.value;if(persistQuiz(next)){renderQuizHistory();update();monthly()}}))}
 function monthly(){const sel=q('#monthselect');const month=/^\d{4}-\d{2}$/.test(sel.value)?sel.value:todayKey().slice(0,7),[year,m]=month.split('-').map(Number),days=new Date(year,m,0).getDate(),attempts=quizState.attempts.filter(a=>a.date.startsWith(month)),today=todayKey();monthData=Array.from({length:days},(_,i)=>{const key=month+'-'+String(i+1).padStart(2,'0'),records=attempts.filter(a=>a.date===key);return{day:i+1,key,min:records.reduce((s,a)=>s+a.activeMs,0)/60000,records}});const attendance=monthData.filter(d=>d.records.length).length,minutes=attempts.reduce((s,a)=>s+a.activeMs,0)/60000,graded=attempts.filter(a=>attemptGrade(a).score!==null),avg=graded.length?Math.round(graded.reduce((s,a)=>s+attemptGrade(a).score,0)/graded.length):null;
 q('#monthscope').textContent=new Date(year,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})+' · data latihan aktual';q('#monthmetrics').innerHTML=[['Hari hadir',attendance+' <small>hari</small>','Dihitung satu kali per tanggal'],['Latihan dikirim',attempts.length+' <small>percobaan</small>','Termasuk pengulangan'],['Waktu aktif',Math.round(minutes)+' <small>menit</small>','Dari latihan yang sudah dikirim'],['Rata-rata nilai',avg===null?'—':avg+'%','Percobaan yang sudah dinilai']].map(x=>'<section class="metric"><p class="caption">'+x[0]+'</p><div class="value">'+x[1]+'</div><p class="caption">'+x[2]+'</p></section>').join('');q('#monthchartnote').textContent='Akumulasi waktu latihan aktual, tanpa data simulasi.';const fresh=attempts.filter(a=>a.type==='Soal baru').length,repeat=attempts.length-fresh;q('#allocation').innerHTML=attempts.length?'<i style="width:'+fresh/attempts.length*100+'%;background:var(--purple)"></i><i style="width:'+repeat/attempts.length*100+'%;background:var(--green)"></i>':'';q('#allocationlist').innerHTML='<div class="split"><span>Soal baru</span><b>'+fresh+' percobaan</b></div><div class="split"><span>Pengulangan</span><b>'+repeat+' percobaan</b></div>';
 let html=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<span class="caption" style="text-align:center">'+x+'</span>').join('');const offset=(new Date(year,m-1,1).getDay()+6)%7;if(offset)html+='<span style="grid-column:span '+offset+'"></span>';for(const rec of monthData){const pass=rec.records.some(a=>attemptGrade(a).score>=80),future=rec.key>today;html+='<button type="button" class="cell" data-day="'+rec.day+'" data-today="'+(rec.key===today)+'" data-level="'+(pass?3:rec.records.length?2:0)+'" aria-pressed="false" aria-label="'+rec.key+': '+(future?'belum berlangsung':rec.records.length?'hadir':'belum hadir')+'" '+(future?'disabled':'')+'>'+rec.day+'</button>'}q('#monthcalendar').innerHTML=html;q('#daydetail').textContent='Pilih tanggal untuk melihat jam absensi dan hasil latihan.';qa('#monthcalendar [data-day]').forEach(b=>b.addEventListener('click',()=>{qa('#monthcalendar [data-day]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const rec=monthData[+b.dataset.day-1];q('#daydetail').textContent=rec.key+': '+(rec.records.length?rec.records.length+' latihan · hadir pertama '+new Date(rec.records[0].submitted).toLocaleTimeString('id-ID')+' · '+Math.round(rec.min)+' menit aktif.':'Belum hadir; belum ada 40 jawaban yang dikirim.')}));q('#weeklytable').innerHTML=Array.from({length:Math.ceil(days/7)},(_,i)=>{const chunk=monthData.slice(i*7,i*7+7);return '<tr><td>'+chunk[0].day+'–'+chunk.at(-1).day+'</td><td>'+chunk.reduce((s,r)=>s+r.records.length,0)+' latihan</td><td>'+Math.round(chunk.reduce((s,r)=>s+r.min,0))+' mnt</td></tr>'}).join('');q('#monthlyinsight').textContent='Absensi mengikuti tanggal perangkat saat jawaban dikirim. Mengulang latihan pada tanggal yang sama tidak menambah jumlah hari hadir.';renderAttendanceSummary();drawVisible()}
@@ -2154,9 +2196,116 @@ function paintLiveAttendance(){const panel=q('#attendance-live');if(!panel)retur
 function syncAttendanceMonths(followCurrent=false){const select=q('#monthselect'),selected=select.value,current=todayKey().slice(0,7),months=new Set([current,...quizState.attempts.map(a=>a.date.slice(0,7))]);for(let i=1;i<=11;i++){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.add(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}select.innerHTML=[...months].sort().reverse().map(key=>{const[y,m]=key.split('-').map(Number);return '<option value="'+key+'">'+new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</option>'}).join('');select.value=!followCurrent&&months.has(selected)?selected:current}
 // Multiple-choice flashcards: answers are locked after selection, then revealed.
 let flashChoicesCache=new Map();
+const flashMobile = matchMedia('(max-width: 960px)');
+let streak = 0, bestStreak = 0, pendingChoice = null;
+const flashText = (id, ja) => document.documentElement.lang === 'ja' ? ja : id;
+const pocket = document.createElement('dialog');
+pocket.id = 'flash-pocket';
+pocket.setAttribute('aria-labelledby', 'fp-title');
+document.body.append(pocket);
+const resumeFlash = document.createElement('button');
+resumeFlash.type = 'button';
+resumeFlash.className = 'edit-action fp-resume';
+resumeFlash.hidden = true;
+q('#flashstart').after(resumeFlash);
+resumeFlash.onclick = openPocket;
+function openPocket() {
+  if (!flashMobile.matches || !flashDeck.length) return;
+  if (!pocket.style.getPropertyValue('--fp-actor')) pocket.style.setProperty('--fp-actor','url('+adventureActors+')');
+  if (!pocket.open) pocket.showModal();
+  renderPocket();
+}
+pocket.addEventListener('close', () => { if (resumeFlash.offsetWidth) resumeFlash.focus(); });
+flashMobile.addEventListener?.('change', () => { if (!flashMobile.matches && pocket.open) pocket.close(); });
+document.addEventListener('tadicoba:ui-language', () => {
+  resumeFlash.textContent = flashText('Lanjutkan sesi','練習を続ける');
+  if (pocket.open) renderPocket();
+});
+function advanceCard() {
+  const current = flashDeck[flashIndex];
+  if (!current) return;
+  if (!sessionRatings.has(current.id)) streak = 0;
+  pendingChoice = null;
+  flashIndex++;
+  flashFlipped = false;
+  renderFlash();
+}
+function gradeFlash(c, set, index) {
+  if (c !== flashDeck[flashIndex] || set.selected !== null || !set.options[index]) return;
+  set.selected = index;
+  const correct = set.options[index].correct, rating = correct ? 'good' : 'again';
+  streak = correct ? streak + 1 : 0;
+  bestStreak = Math.max(streak,bestStreak);
+  const due = new Date();
+  due.setDate(due.getDate() + (correct ? 4 : 1));
+  flashMarks[c.id] = {rating,reviews:(flashMarks[c.id]?.reviews || 0)+1,last:new Date().toISOString(),due:due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'),format:'mcq-v1',correct};
+  sessionRatings.set(c.id,rating);
+  set.saved = saveLearning(flashKey,flashMarks,q('#flashnotice'));
+  if (!pocket.open) window.dispatchEvent(new CustomEvent('tadicoba-nao',{detail:{state:correct?3:4,text:(correct?'Benar! ':'Belum tepat. Jawaban yang benar: ')+c.word+' · '+c.reading+' · '+c.meaning}}));
+  renderFlash();
+  if (pocket.open && correct) {
+    pocket.querySelector('.fp-feedback').classList.add('fp-pop');
+    if ([3,5,10].includes(streak)) showMilestone(streak);
+  }
+}
+function showMilestone(count) {
+  const mark = document.createElement('div');
+  mark.className = 'fp-award fp-award-'+count;
+  mark.setAttribute('role','status');
+  const emblem = {3:'✦',5:'★',10:'✷'}[count];
+  mark.innerHTML = '<b aria-hidden="true">'+emblem+'</b><strong>'+flashText('Kombo','コンボ')+' ×'+count+'</strong><small>'+flashText('Benar berturut-turut！','連続正解！')+'</small>';
+  pocket.querySelector('.fp-body').prepend(mark);
+  setTimeout(()=>mark.remove(),2200);
+}
+function renderPocket() {
+  if (!pocket.open) return;
+  const t = flashText, c = flashDeck[flashIndex];
+  const total = flashDeck.length, correctCount = [...sessionRatings.values()].filter(r=>r==='good').length;
+  const answeredCount = sessionRatings.size;
+  pocket.innerHTML = `<div class="fp-shell"><div class="fp-top"><button type="button" data-fp="close" aria-label="${t('Kembali ke kartu belajar','カード一覧に戻る')}">×</button><div class="fp-progress"><div><span>${t('Kartu belajar','学習カード')}</span><strong>${Math.min(flashIndex+1,total)} / ${total}</strong></div><progress value="${answeredCount}" max="${total}"></progress></div><div class="fp-combo">${t('Kombo','コンボ')} <b>×${streak}</b></div></div><div class="fp-body"></div><div class="fp-foot"></div></div>`;
+  const body = pocket.querySelector('.fp-body'), footer = pocket.querySelector('.fp-foot');
+  if (!c) {
+    body.innerHTML = `<div class="fp-result"><b aria-hidden="true">✦</b><h2 id="fp-title">${t('Sesi selesai','練習終了')}</h2><p>${t('Jawaban benar','正解数')} <strong>${correctCount} / ${answeredCount}</strong></p><p>${t('Kartu dilewati','スキップ')} <strong>${total-answeredCount}</strong></p><p>${t('Kombo terbaik','最高コンボ')} <strong>×${bestStreak}</strong></p></div>`;
+    footer.innerHTML = `<button class="fp-primary" data-fp="close">${t('Kembali ke kartu belajar','カード一覧に戻る')}</button>`;
+    return;
+  }
+  const reverse = q('#flashdirection').value==='id', set = flashChoiceSet(c);
+  const graded = set.selected !== null, selected = graded ? set.selected : pendingChoice;
+  const good = graded && set.options[selected].correct;
+  body.innerHTML = `<h2 id="fp-title">${reverse?t('Pilih kata Jepangnya','日本語の単語を選ぼう'):t('Pilih bacaan dan artinya','読み方と意味を選ぼう')}</h2>
+    <div class="fp-scene"><div class="fp-nao" role="img" aria-label="Nao"></div><div class="fp-bubble"><small>${escapeHTML(c.levels.join(' / '))} · ${c.type==='kanji'?t('Kanji','漢字'):t('Kosakata','語彙')}</small><strong lang="${reverse?'id':'ja'}">${escapeHTML(reverse?c.meaning:c.word)}</strong></div></div>
+    <div class="fp-answer" data-filled="${selected!==null}">${selected!==null?escapeHTML(set.options[selected].text):t('Pilih jawaban dari kartu di bawah','下のカードから答えを選ぼう')}</div>
+    <div class="fp-bank">${set.options.map((o,i)=>`<button type="button" data-pick="${i}" aria-pressed="${i===selected}" class="${graded&&o.correct?'fp-right':graded&&i===selected?'fp-wrong':''}" ${graded?'disabled':''}><small>${'ABCD'[i]}</small><span>${escapeHTML(o.text)}</span></button>`).join('')}</div>`;
+  if (graded) {
+    footer.innerHTML = `<div role="status" class="fp-feedback ${good?'fp-good':'fp-bad'}"><strong>${good?t('✓ Benar!','✓ 正解！'):t('Jawaban yang tepat','正しい答え')}</strong><span>${escapeHTML(c.word+' · '+c.reading+' · '+c.meaning)}</span>${set.saved===false?'<small>'+t('Progres hanya tersimpan selama halaman terbuka.','このページを閉じると記録は消えます。')+'</small>':''}</div><button type="button" class="fp-primary" data-fp="next">${flashIndex===total-1?t('Lihat hasil','結果を見る'):t('Lanjut','次へ')} →</button>`;
+  } else {
+    footer.innerHTML = `<div class="fp-actions"><button type="button" data-fp="skip">${t('Lewati','スキップ')}</button><button type="button" class="fp-primary" data-fp="check" ${selected===null?'disabled':''}>${t('Periksa','答え合わせ')}</button></div>`;
+  }
+}
+pocket.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button || button.disabled) return;
+  const action = button.dataset.fp;
+  if (action==='close') { pocket.close(); return; }
+  if (action==='skip' || action==='next') { advanceCard(); pocket.querySelector('#fp-title')?.setAttribute('tabindex','-1'); pocket.querySelector('#fp-title')?.focus(); return; }
+  const c = flashDeck[flashIndex];
+  if (!c) return;
+  const set = flashChoiceSet(c);
+  if (set.selected!==null) return;
+  if (action==='check' && pendingChoice!==null) {gradeFlash(c,set,pendingChoice); pocket.querySelector('[data-fp=next]')?.focus(); return;}
+  if (button.hasAttribute('data-pick')) {
+    pendingChoice = Number(button.dataset.pick);
+    pocket.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    const answer = pocket.querySelector('.fp-answer');
+    answer.dataset.filled='true';
+    answer.textContent=set.options[pendingChoice].text;
+    pocket.querySelector('[data-fp=check]').disabled=false;
+  }
+});
+
 function flashChoiceLabel(c,reverse){return reverse?c.word+'（'+c.reading+'）':c.reading+' — '+c.meaning}
 function flashChoiceSet(c){const reverse=q('#flashdirection').value==='id',cacheKey=c.id+'|'+reverse;if(flashChoicesCache.has(cacheKey))return flashChoicesCache.get(cacheKey);const answer=flashChoiceLabel(c,reverse),seen=new Set([normalizeAnswer(answer)]);const targetMeaning=normalizeAnswer(c.meaning),candidates=shuffled(flashCards.filter(x=>x.type===c.type&&x.id!==c.id&&x.levels.some(l=>c.levels.includes(l))&&normalizeAnswer(x.meaning)!==targetMeaning&&(!reverse||normalizeAnswer(x.reading)!==normalizeAnswer(c.reading))));const options=[{text:answer,correct:true}];for(const other of candidates){const text=flashChoiceLabel(other,reverse),key=normalizeAnswer(text);if(seen.has(key))continue;seen.add(key);options.push({text,correct:false});if(options.length===4)break}const set={options:shuffled(options),selected:null};flashChoicesCache.set(cacheKey,set);return set}
-function renderFlash(){const c=flashDeck[flashIndex],stage=q('#flashstage');q('#flashprev').disabled=flashIndex===0||!flashDeck.length;q('#flashskip').disabled=!c;if(!c){stage.innerHTML='<div class="flash-end"><h3>'+(!flashDeck.length?'Tidak ada kartu yang cocok.':'Sesi selesai.')+'</h3><p>'+(!flashDeck.length?'Ubah filter lalu mulai sesi.':'Lihat hasil sesi, atau pilih kartu yang perlu diulang untuk sesi berikutnya.')+'</p></div>';q('#flashcount').textContent=flashDeck.length?flashDeck.length+' kartu dalam sesi':'';sessionSummary();return}const reverse=q('#flashdirection').value==='id',set=flashChoiceSet(c),answered=set.selected!==null;stage.innerHTML=`<div id="flashface" class="flash-face ${answered?'is-flipped':''}"><span class="flash-meta">${c.levels.join(' / ')} · ${c.type.toUpperCase()} · ${flashIndex+1} / ${flashDeck.length}</span><span class="flash-prompt ${reverse?'meaning-prompt':''}">${escapeHTML(reverse?c.meaning:c.word)}</span><span class="flash-hint">${reverse?'Bacaan target: '+escapeHTML(c.reading):'Pilih bacaan dan arti yang sesuai.'}</span></div><div class="flash-mc-options">${set.options.map((o,i)=>`<button type="button" class="flash-mc-option ${answered?(o.correct?'correct':i===set.selected?'wrong':''):''}" data-flash-choice="${i}" ${answered?'disabled':''}><span class="choice-letter">${'ABCD'[i]}</span><span>${escapeHTML(o.text)}</span>${answered&&o.correct?'<b>✓ Benar</b>':answered&&i===set.selected?'<b>✕ Salah</b>':''}</button>`).join('')}</div><div id="flash-feedback" role="status">${answered?'<p class="'+(set.options[set.selected].correct?'feedback-correct':'feedback-wrong')+'">'+(set.options[set.selected].correct?'Benar!':'Belum tepat. Jawaban benar ditandai hijau.')+'</p><p>'+escapeHTML(c.word+' · '+c.reading+' · '+c.meaning)+'</p>'+(c.example?'<p class="caption">Contoh: '+escapeHTML(c.example)+'</p>':''):''}</div>`;stage.querySelectorAll('[data-flash-choice]').forEach(b=>b.addEventListener('click',()=>{if(set.selected!==null)return;set.selected=+b.dataset.flashChoice;const correct=set.options[set.selected].correct,rating=correct?'good':'again',due=new Date();window.dispatchEvent(new CustomEvent('tadicoba-nao',{detail:{state:correct?3:4,text:(correct?'Benar! ':'Belum tepat. Jawaban yang benar: ')+c.word+' · '+c.reading+' · '+c.meaning}}));due.setDate(due.getDate()+(correct?4:1));flashMarks[c.id]={rating,reviews:(flashMarks[c.id]?.reviews||0)+1,last:new Date().toISOString(),due:due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'),format:'mcq-v1',correct};sessionRatings.set(c.id,rating);saveLearning(flashKey,flashMarks,q('#flashnotice'));renderFlash()}));q('#flashskip').textContent=answered?'Kartu berikutnya →':'Lewati →';q('#flashcount').textContent=(flashIndex+1)+' / '+flashDeck.length+' kartu';sessionSummary()}
+function renderFlash(){resumeFlash.hidden=!flashDeck.length||flashIndex>=flashDeck.length;resumeFlash.textContent=flashText('Lanjutkan sesi','練習を続ける');renderPocket();const c=flashDeck[flashIndex],stage=q('#flashstage');q('#flashprev').disabled=flashIndex===0||!flashDeck.length;q('#flashskip').disabled=!c;if(!c){stage.innerHTML='<div class="flash-end"><h3>'+(!flashDeck.length?'Tidak ada kartu yang cocok.':'Sesi selesai.')+'</h3><p>'+(!flashDeck.length?'Ubah filter lalu mulai sesi.':'Lihat hasil sesi, atau pilih kartu yang perlu diulang untuk sesi berikutnya.')+'</p></div>';q('#flashcount').textContent=flashDeck.length?flashDeck.length+' kartu dalam sesi':'';sessionSummary();return}const reverse=q('#flashdirection').value==='id',set=flashChoiceSet(c),answered=set.selected!==null;stage.innerHTML=`<div id="flashface" class="flash-face ${answered?'is-flipped':''}"><span class="flash-meta">${c.levels.join(' / ')} · ${c.type.toUpperCase()} · ${flashIndex+1} / ${flashDeck.length}</span><span class="flash-prompt ${reverse?'meaning-prompt':''}">${escapeHTML(reverse?c.meaning:c.word)}</span><span class="flash-hint">${reverse?'Bacaan target: '+escapeHTML(c.reading):'Pilih bacaan dan arti yang sesuai.'}</span></div><div class="flash-mc-options">${set.options.map((o,i)=>`<button type="button" class="flash-mc-option ${answered?(o.correct?'correct':i===set.selected?'wrong':''):''}" data-flash-choice="${i}" ${answered?'disabled':''}><span class="choice-letter">${'ABCD'[i]}</span><span>${escapeHTML(o.text)}</span>${answered&&o.correct?'<b>✓ Benar</b>':answered&&i===set.selected?'<b>✕ Salah</b>':''}</button>`).join('')}</div><div id="flash-feedback" role="status">${answered?'<p class="'+(set.options[set.selected].correct?'feedback-correct':'feedback-wrong')+'">'+(set.options[set.selected].correct?'Benar!':'Belum tepat. Jawaban benar ditandai hijau.')+'</p><p>'+escapeHTML(c.word+' · '+c.reading+' · '+c.meaning)+'</p>'+(c.example?'<p class="caption">Contoh: '+escapeHTML(c.example)+'</p>':''):''}</div>`;stage.querySelectorAll('[data-flash-choice]').forEach(b=>b.addEventListener('click',()=>{gradeFlash(c,set,Number(b.dataset.flashChoice));}));q('#flashskip').textContent=answered?'Kartu berikutnya →':'Lewati →';q('#flashcount').textContent=(flashIndex+1)+' / '+flashDeck.length+' kartu';sessionSummary()}
 function sessionSummary(){const ratings=[...sessionRatings.values()],correct=ratings.filter(x=>x==='good').length;q('#flashsession').textContent='Sesi ini: '+ratings.length+' dijawab · '+correct+' benar · '+(ratings.length-correct)+' salah'+(ratings.length?' · nilai '+Math.round(correct/ratings.length*100)+'%':'');q('#flashbar').style.width=(flashDeck.length?sessionRatings.size/flashDeck.length*100:0)+'%';updateFlashMastery()}
 const attendanceLive=document.createElement('section');attendanceLive.id='attendance-live';attendanceLive.className='box attendance-live';attendanceLive.innerHTML='<div><p class="caption">ABSENSI HARI INI</p><h3 id="attendance-date"></h3><p class="caption" id="attendance-detail"></p></div><span id="attendance-status" class="badge" role="status"></span>';q('#dailycontent').prepend(attendanceLive);
 const countdown=document.createElement('section');countdown.id='target-countdown';countdown.className='target-countdown';countdown.innerHTML='<div><p class="caption">TARGET BELAJAR PRIBADI</p><h3>5 Desember 2026</h3><p class="caption">Pukul 00.00 · waktu perangkat</p></div><div class="countdown-units"><div><b id="count-days">0</b><span>hari</span></div><div><b id="count-hours">00</b><span>jam</span></div><div><b id="count-minutes">00</b><span>menit</span></div><div><b id="count-seconds">00</b><span>detik</span></div></div><p id="countdown-status" class="caption"></p>';q('header').after(countdown);
@@ -2231,8 +2380,9 @@ function printQuestionsHTML(day){const items=mcQuizBank[day.day-1];return '<div 
 function printKanjiHTML(row,level){const d=level==='N3'?row:(kanjiCardDetails[row.kanji]||row);const reading=(label,kana,romaji)=>'<div><div class="reading-label">'+label+'</div><div>'+escapeHTML(kana||'—')+'</div><div class="romaji">'+escapeHTML(romaji||'—')+'</div></div>';return '<article class="paper-kanji" data-kanji-number="'+row.id+'"><div class="paper-kanji-header"><span class="paper-glyph">'+escapeHTML(row.kanji)+'</span><div><div class="paper-id">'+level+' · '+String(row.id).padStart(3,'0')+' · '+d.strokes+' goresan</div><p class="paper-meaning">'+escapeHTML(row.meaning.replace(/ dan /g,' · ').replace(/; /g,' · '))+'</p><span class="small-note">'+escapeHTML(row.group)+'</span></div></div><div class="paper-readings">'+reading('ONYOMI',d.on,d.onRomaji)+reading('KUNYOMI',d.kun,d.kunRomaji)+'</div><p class="paper-word"><b>Contoh kata:</b> '+escapeHTML(row.example||'Arti: Bahasa Indonesia')+'</p><div class="paper-example"><p>'+escapeHTML(d.sentence?.jp||'')+'</p><p class="small-note">'+escapeHTML(d.sentence?.kana||'')+'</p><p>'+escapeHTML(d.sentence?.id||'')+'</p></div></article>'}
 function buildLearningPrint(){if(['N5','N4'].includes(printArea)&&printMode().startsWith('compact-'))return buildCompactKanjiPrint();if(printArea==='basics')return buildFocusKanaPrint();const mode=printMode(),single=mode.startsWith('day-');let title,subtitle,content;if(printArea==='kotoba'){({title,subtitle,content}=buildKotobaPrintContent())}else if(printArea==='japan'){const days=single?[quizBank[+q('#learning-print-day').value-1]]:quizBank;const material=!mode.endsWith('-questions'),questions=!mode.endsWith('-material');title='Jepang '+(single?'Day '+days[0].day:'Day 1–'+quizBank.length)+' — '+(material&&questions?'Materi dan Soal':material?'Materi':'Soal');subtitle=days.length+' hari'+(questions?' · '+days.length*40+' soal pilihan ganda · tanpa kunci jawaban':'')+' · bahan belajar N5–N4';content=days.map(d=>'<article class="day-unit" data-day="'+d.day+'"><h2 class="day-heading">'+escapeHTML(d.title)+'</h2>'+(material?'<section class="material-block"><h3 class="section-title">Materi</h3>'+printMaterialHTML(d)+'</section>':'')+(questions?'<section class="questions-block '+(material?'after-material':'')+'"><h3 class="section-title">Soal · Day '+d.day+'</h3>'+printQuestionsHTML(d)+'</section>':'')+'</article>').join('')}else{const rows=printArea==='N5'?kanjiData:printArea==='N4'?n4Kanji:advancedKanji[printArea];title='Kanji '+printArea+' — '+(mode==='kanji-grouped'?'Per Kelompok':'Lengkap');subtitle=rows.length+(advancedKanji[printArea]?(' kanji · arti '+'Bahasa Indonesia'+', bacaan, romaji, goresan'+(printArea==='N3'?', contoh kalimat dan kata':'')+' · sumber KANJIDIC2 / kanji-data, CC BY-SA 4.0'):' kanji · arti, bacaan pilihan, romaji, goresan, dan contoh');if(mode==='kanji-grouped'){const groups=[...new Set(rows.map(r=>r.group))];content=groups.map(group=>{const list=rows.filter(r=>r.group===group);return '<section class="kanji-group" data-group="'+escapeHTML(group)+'"><h2>'+escapeHTML(group)+'</h2><p class="group-meta">'+printArea+' · '+list.length+' kartu · nomor asli dipertahankan</p><div class="kanji-grid">'+list.map(r=>printKanjiHTML(r,printArea)).join('')+'</div></section>'}).join('')}else content='<div class="kanji-grid">'+rows.map(r=>printKanjiHTML(r,printArea)).join('')}
 const fonts=document.getElementById('offline-japanese-font')?.textContent||'';return '<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeHTML(title)+' - Tadicoba</title><style>'+fonts+'\n'+learningPrintCSS+(printArea==='kotoba'?kotobaPaperCSS:'')+'</style></head><body data-print-mode="'+mode+'"><div class="print-toolbar"><button id="document-print" type="button" disabled>Cetak / Simpan PDF</button><button id="document-close" type="button" class="secondary">Kembali</button><p id="print-readiness" role="status">Menyiapkan huruf Jepang…</p></div><div class="paper-border" aria-hidden="true"><img src="'+tadicobaPrintBorder+'" alt=""><img class="print-brand-logo" src="'+tadicobaBrandLogo+'" alt=""></div><table class="print-layout" role="presentation"><thead class="print-layout-head"><tr><td><div class="print-top-space"></div></td></tr></thead><tbody class="print-layout-body"><tr><td><main class="print-sheet"><header class="document-header"><p class="eyebrow">TADICOBA · BELAJAR JEPANG</p><h1>'+escapeHTML(title)+'</h1><p>'+escapeHTML(subtitle)+'</p></header>'+content+'<footer class="document-footer">Tadicoba · Materi latihan mandiri, bukan soal resmi JLPT. Bacaan kanji adalah pilihan dalam konteks kata.</footer></main></td></tr></tbody><tfoot class="print-layout-foot"><tr><td><div class="print-bottom-space"></div></td></tr></tfoot></table></body><style>#nao-english-guide{width:min(640px,calc(100vw - 32px));max-height:85dvh;overflow:auto;border:1px solid #dccbed;border-radius:24px;padding:28px;background:#fffcff;color:#342345;font:15px/1.7 system-ui}#nao-english-guide::backdrop{background:#23133588;backdrop-filter:blur(4px)}.nao-guide-heading{display:flex;align-items:center;gap:18px}.nao-guide-heading .nao-sage-avatar{width:100px;height:100px;object-fit:contain}.nao-guide-heading h2{margin:0;font-size:25px}#nao-english-guide li{margin:10px 0}#td-english details{margin:14px 0}#td-english details summary{cursor:pointer;color:#74529e;font-weight:600}</style><style>.speaking-lesson{width:min(760px,95vw);padding:28px 36px;background:#fffcff;border:1px solid #dfd1ef}.sp-head{display:flex;gap:18px;align-items:center;margin-bottom:32px}.sp-head progress{flex:1;accent-color:#9870ca;height:16px}.sp-head button{font-size:26px}.sp-eyebrow{color:#8965ad;letter-spacing:2px;font-size:11px}.speaking-lesson h2{font-size:28px;margin:8px 0}.sp-hint,.sp-meaning{color:#7c6b89}.sp-sentence{display:flex;align-items:center;gap:14px;border:2px solid #e8def2;border-radius:18px;background:white;padding:20px;margin:24px 0 12px}.sp-sentence [data-target]{font-size:25px;line-height:1.8;margin:0}.sp-kana{font-size:13px;color:#806d91}.sp-mic-area{text-align:center;margin:24px 0}.speaking-lesson .sp-mic{min-width:220px;min-height:64px;border:0;background:#8b61bd;color:white;box-shadow:0 5px 0 #684491;font-size:18px;font-weight:700}.sp-mic:disabled{opacity:.7}.sp-details{font-size:12px;color:#806f8c;margin:20px 0}.sp-feedback{border-radius:16px;padding:0}.sp-feedback:not(:empty){padding:22px;margin-top:20px}.sp-feedback strong{font-size:21px}.sp-feedback p{margin:8px 0}.sp-success{background:#e7f5e9;color:#246039}.sp-retry{background:#fff0ef;color:#963746}.sp-correct{color:#247342}.sp-wrong{color:#b23345;text-decoration:underline;text-decoration-thickness:2px}.speaking-lesson .sp-next{float:right;background:#865eb4;color:white;border:0;padding:14px 28px;font-size:16px}.speaking-lesson [hidden]{display:none!important}@media(max-width:600px){.speaking-lesson{padding:18px}.sp-sentence{padding:14px}.sp-sentence [data-target]{font-size:21px}}</style></html>'}
-async function wireLearningPrint(win,closePreview){const doc=win.document;doc.querySelector('#document-close').onclick=closePreview;doc.querySelector('#document-print').onclick=()=>{win.focus();win.print()};try{if(doc.fonts)await doc.fonts.ready;await Promise.all([...doc.images].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));await new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve)));if(win.closed)return;doc.querySelector('#document-print').disabled=false;doc.querySelector('#print-readiness').textContent='Siap dicetak. Pilih printer atau Simpan sebagai PDF di jendela cetak.';doc.body.dataset.printReady='true'}catch(e){q('#learning-print-error').textContent='Pratinjau belum siap. Tutup pratinjau lalu coba kembali.'}}
-q('#learning-print-form').addEventListener('submit',e=>{e.preventDefault();q('#learning-print-error').textContent='';let win;try{win=window.open('','_blank');const html=buildLearningPrint();if(win){win.document.open();win.document.write(html);win.document.close();printDialog.close();wireLearningPrint(win,()=>win.close())}else{printDialog.close();inlinePrintDialog.showModal();const frame=q('#learning-print-frame');const target=frame.contentWindow;target.document.open();target.document.write(html);target.document.close();wireLearningPrint(target,()=>inlinePrintDialog.close())}}catch(error){if(win&&!win.closed)win.close();q('#learning-print-error').textContent='Dokumen belum dapat disiapkan. Coba buka kembali pilihan cetak.';if(!printDialog.open&&!inlinePrintDialog.open)printDialog.showModal()}});
+async function wireLearningPrint(win,closePreview){const doc=win.document;window.tadicobaUI?.localizePrint(doc);doc.querySelector('#document-close').onclick=closePreview;doc.querySelector('#document-print').onclick=()=>{win.focus();win.print()};try{if(doc.fonts)await doc.fonts.ready;await Promise.all([...doc.images].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));await new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve)));if(win.closed)return;doc.querySelector('#document-print').disabled=false;tdMessages.bind(doc.querySelector('#print-readiness'),'printReady');doc.body.dataset.printReady='true'}catch(e){q('#learning-print-error').textContent='Pratinjau belum siap. Tutup pratinjau lalu coba kembali.'}}
+q('#learning-print-form').addEventListener('submit',e=>{e.preventDefault();q('#learning-print-error').textContent='';let win;try{win=window.open('','_blank');const printBase=escapeHTML(new URL('./',location.href).href);
+const html=buildLearningPrint().replace('<head>','<head><base href="'+printBase+'">');if(win){win.document.open();win.document.write(html);win.document.close();printDialog.close();wireLearningPrint(win,()=>win.close())}else{printDialog.close();inlinePrintDialog.showModal();const frame=q('#learning-print-frame');const target=frame.contentWindow;target.document.open();target.document.write(html);target.document.close();wireLearningPrint(target,()=>inlinePrintDialog.close())}}catch(error){if(win&&!win.closed)win.close();q('#learning-print-error').textContent='Dokumen belum dapat disiapkan. Coba buka kembali pilihan cetak.';if(!printDialog.open&&!inlinePrintDialog.open)printDialog.showModal()}});
 
 // Collapsible Kanji navigation keeps the existing page buttons and their state.
 const kanjiNavGroup=document.createElement('div');kanjiNavGroup.className='kanji-nav-group';
@@ -3141,6 +3291,7 @@ function installDailyFocus() {
     el('section').value=position;el('prev').disabled=position===0;el('next').disabled=position===sections.length-1;
     el('track').max=sections.length;el('track').value=position+1;
     el('position').textContent='Bagian '+(position+1)+' dari '+sections.length;
+    document.dispatchEvent(new CustomEvent('tadicoba:study-position',{detail:{day:Number(el('day').value),section:position}}));
     dialog.querySelector('.focus-scroll').scrollTop=0;
     const activeLink=dialog.querySelector('.focus-section-link.is-active');
     if(activeLink){const rail=activeLink.parentElement;rail.scrollTop=activeLink.offsetTop-rail.offsetTop-20;rail.scrollLeft=activeLink.offsetLeft-rail.offsetLeft-12;}
@@ -3181,6 +3332,187 @@ function installDailyFocus() {
   q('#showmaterial').addEventListener('click',openReader);
 }
 installDailyFocus();
+function installStudyReview() {
+  const history = q('#quizhistory');
+  const dashboard = document.createElement('section');
+  dashboard.className = 'box td-review-dashboard';
+  dashboard.innerHTML = `
+    <div><h2>Lanjutkan Belajar</h2><p data-resume-label></p><button type="button" class="edit-action primary" data-study-resume>Lanjutkan Belajar</button></div>
+    <div><h2>Target Review Hari Ini</h2><p data-review-count aria-live="polite"></p><button type="button" class="edit-action" data-study-target>Mulai review</button></div>`;
+  q('#dailycontent').prepend(dashboard);
+  q('#td-resume').hidden = true;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'td-study-review';
+  dialog.setAttribute('aria-labelledby', 'td-review-title');
+  dialog.innerHTML = `<header><h2 id="td-review-title">Ulangi soal yang salah</h2>
+    <button type="button" class="edit-action" data-close-review>Tutup</button></header>
+    <div class="td-review-body"></div>`;
+  document.body.append(dialog);
+  const body = dialog.querySelector('.td-review-body');
+  const reader = document.getElementById('td-focus-reader');
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  };
+  const write = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  };
+  const resumeKey = 'tadicoba-study-resume-v1';
+  const reviewKey = 'tadicoba-study-review-v1';
+  let resume = read(resumeKey, null);
+  let reviewed = read(reviewKey, {});
+  if (!reviewed || Array.isArray(reviewed) || typeof reviewed !== 'object') reviewed = {};
+  let session = [], step = 0, score = 0;
+
+  function pendingQuestions() {
+    const latest = new Map();
+    for (const attempt of quizState.attempts) {
+      if (attempt.format !== 'mcq-v1' || !mcQuizBank[attempt.day - 1]) continue;
+      attempt.marks.forEach((mark, index) => {
+        if ((mark !== 0 && mark !== 1) || !mcQuizBank[attempt.day - 1][index]) return;
+        const key = attempt.day + ':' + index;
+        const previous = latest.get(key);
+        const time = Date.parse(attempt.submitted) || 0;
+        if (!previous || time >= previous.time) latest.set(key, {
+          key, time, day: attempt.day, index, mark,
+          answer: attempt.answers[index], misses: (previous?.misses || 0) + Number(mark === 0)
+        });
+      });
+    }
+    return [...latest.values()].filter(item => {
+      const retry = reviewed[item.key];
+      return item.mark === 0 && !(retry?.correct && retry.time >= item.time);
+    }).sort((a,b) => (b.misses + (reviewed[b.key]?.misses || 0)) -
+      (a.misses + (reviewed[a.key]?.misses || 0)) || b.time - a.time);
+  }
+
+  function updateCards() {
+    const pending = pendingQuestions().length;
+    const completed = Object.values(reviewed).filter(entry => entry?.doneDate === todayKey()).length;
+    const count = Math.min(Math.max(0, 5 - completed), pending);
+    dashboard.querySelector('[data-review-count]').textContent =
+      completed + ' selesai hari ini · ' + pending + ' soal perlu diulang';
+    dashboard.querySelector('[data-study-target]').disabled = !pending;
+    dashboard.querySelector('[data-study-target]').textContent =
+      count ? 'Review ' + count + ' soal' : pending ? 'Review tambahan' : 'Mulai review';
+    dashboard.querySelector('[data-resume-label]').textContent =
+      quizBank[resume?.day - 1] && Number.isInteger(resume.section)
+        ? 'Hari ke ' + resume.day + ' · Bagian ' + (resume.section + 1)
+        : 'Mulai dari Hari 1.';
+  }
+
+  function openMaterial(day, section = 0) {
+    const nav = q('nav [data-page="japan"]');
+    nav?.click();
+    const picker = q('#quizday');
+    picker.value = day;
+    picker.dispatchEvent(new Event('change', {bubbles:true}));
+    q('#showmaterial').click();
+    const sections = reader.querySelector('[data-focus="section"]');
+    if (reader.open && sections.options[section]) {
+      sections.value = section;
+      sections.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+  }
+
+  function renderRetry() {
+    const item = session[step];
+    if (!item) {
+      body.innerHTML = `<p role="status">Review selesai · ${score}/${session.length} benar</p>
+        <button class="edit-action primary" type="button" data-close-review>Tutup</button>`;
+      body.querySelector('button').focus();
+      return;
+    }
+    const {day,index} = item;
+    const question = mcQuizBank[day - 1][index];
+    const source = quizBank[day - 1];
+    const range = (source.readingRange || '31–35').match(/\d+/g)?.map(Number) || [];
+    const passage = source.reading && index + 1 >= range[0] && index + 1 <= range[1]
+      ? `<details open class="reading"><summary>Bacaan soal</summary><p>${escapeHTML(source.reading).replace(/\n/g,'<br>')}</p></details>` : '';
+    body.innerHTML = `<p>Hari ke ${day} · Soal ${index + 1} · ${step + 1}/${session.length}</p>${passage}
+      <form><fieldset class="mc-question"><legend>${escapeHTML(question.q)}</legend>
+      ${shuffled([0,1,2,3]).map(i => `<label class="mc-option"><input type="radio" name="retry" value="${i}" required><span>${escapeHTML(question.options[i])}</span></label>`).join('')}
+      </fieldset><button class="edit-action primary" type="submit">Periksa jawaban</button></form>
+      <div data-review-feedback aria-live="polite"></div>`;
+    const form = body.querySelector('form');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const answer = form.querySelector('input:checked');
+      if (!answer) return;
+      const correct = answer.value === '0';
+      const previous = reviewed[item.key];
+      const next = {...reviewed, [item.key]: {
+        correct, time:Date.now(),
+        misses:(previous?.misses || 0) + Number(!correct),
+        doneDate:correct ? todayKey() : previous?.doneDate
+      }};
+      const saved = write(reviewKey, next);
+      reviewed = next;
+      score += Number(correct);
+      form.querySelectorAll('input,button').forEach(control => control.disabled = true);
+      const feedback = body.querySelector('[data-review-feedback]');
+      feedback.innerHTML = `<p><strong>${correct ? 'Benar' : 'Masih salah'}</strong></p>
+        <p>Jawaban sebelumnya: ${escapeHTML(item.answer)}</p>
+        <p>Kunci: ${escapeHTML(question.options[0])}</p>
+        <p>${escapeHTML(source.items[index]?.explanation || '')}</p>
+        ${saved ? '' : '<p>Progres review tidak bisa disimpan di browser ini.</p>'}
+        <div class="editor-actions"><button type="button" class="edit-action" data-review-material>Buka materi terkait</button>
+        <button type="button" class="edit-action primary" data-review-next>${step + 1 === session.length ? 'Lihat hasil review' : 'Soal berikutnya'}</button></div>`;
+      feedback.querySelector('[data-review-next]').focus();
+      updateCards();
+    }, {once:true});
+  }
+
+  function start(items) {
+    if (!items.length) return;
+    session = items;
+    step = score = 0;
+    renderRetry();
+    dialog.showModal();
+  }
+
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('[data-close-review]')) dialog.close();
+    if (event.target.closest('[data-review-next]')) {
+      step++;
+      renderRetry();
+      body.scrollTop = 0;
+      body.querySelector('input')?.focus();
+    }
+    if (event.target.closest('[data-review-material]')) {
+      const day = session[step].day;
+      dialog.close();
+      openMaterial(day);
+    }
+  });
+
+  dashboard.querySelector('[data-study-resume]').onclick = () =>
+    openMaterial(quizBank[resume?.day - 1] ? resume.day : 1, resume?.section || 0);
+  dashboard.querySelector('[data-study-target]').onclick = () => {
+    const completed = Object.values(reviewed).filter(entry => entry?.doneDate === todayKey()).length;
+    start(pendingQuestions().slice(0, Math.max(1, 5 - completed)));
+  };
+  history.addEventListener('click', event => {
+    const button = event.target.closest('[data-retry-attempt]');
+    if (!button) return;
+    const attempt = quizState.attempts.find(a => a.id === button.dataset.retryAttempt);
+    if (!attempt) return;
+    start(attempt.marks.flatMap((mark,index) => mark === 0 && mcQuizBank[attempt.day - 1]?.[index]
+      ? [{key:attempt.day + ':' + index, day:attempt.day, index, answer:attempt.answers[index]}] : []));
+  });
+  new MutationObserver(updateCards).observe(history, {childList:true});
+  document.addEventListener('tadicoba:study-position', ({detail}) => {
+    if (!reader.open || (resume?.day === detail.day && resume?.section === detail.section)) return;
+    resume = detail;
+    write(resumeKey, resume);
+    updateCards();
+  });
+  window.addEventListener('focus', updateCards);
+  updateCards();
+}
+
+installStudyReview();
 // One furigana preference for every Japanese learning surface, including moved readers.
 (() => {
    const lexicon = new Map([["一", "ひと"], ["七", "なな"], ["三", "みっ"], ["上", "うえ"], ["下", "した"], ["並", "なら"], ["中", "なか"], ["乗", "の"], ["九", "ここの"], ["二", "ふた"], ["互", "たが"], ["五", "いつ"], ["人", "ひと"], ["今", "いま"], ["休", "やす"], ["会", "あ"], ["伺", "うかが"], ["低", "ひく"], ["住", "す"], ["体", "からだ"], ["何", "なに"], ["作", "つく"], ["使", "つか"], ["借", "か"], ["傘", "かさ"], ["働", "はたら"], ["兄", "あに"], ["先", "さき"], ["入", "はい"], ["八", "やっ"], ["六", "むっ"], ["円", "えん"], ["冷", "つめ"], ["出", "で"], ["分", "わ"], ["切", "き"], ["別", "べつ"], ["前", "まえ"], ["助", "たす"], ["十", "とお"], ["危", "あぶ"], ["参", "まい"], ["友", "とも"], ["取", "と"], ["受", "う"], ["召", "め"], ["右", "みぎ"], ["合", "あ"], ["同", "おな"], ["吸", "す"], ["呼", "よ"], ["喜", "よろこ"], ["四", "よっ"], ["困", "こま"], ["増", "ふ"], ["壁", "かべ"], ["壊", "こわ"], ["声", "こえ"], ["変", "か"], ["外", "そと"], ["多", "おお"], ["夜", "よる"], ["大", "おお"], ["好", "す"], ["妹", "いもうと"], ["姉", "あね"], ["始", "はじ"], ["嫌", "きら"], ["子", "こ"], ["字", "じ"], ["存", "ぞん"], ["守", "まも"], ["安", "やす"], ["客", "きゃく"], ["家", "いえ"], ["寒", "さむ"], ["寝", "ね"], ["寺", "てら"], ["小", "ちい"], ["少", "すこ"], ["山", "やま"], ["席", "せき"], ["帰", "かえ"], ["広", "ひろ"], ["店", "みせ"], ["座", "すわ"], ["建", "た"], ["引", "ひ"], ["弟", "おとうと"], ["強", "つよ"], ["弾", "ひ"], ["形", "けい"], ["彼", "かれ"], ["待", "ま"], ["後", "あと"], ["必", "かなら"], ["忘", "わす"], ["忙", "いそが"], ["思", "おも"], ["急", "いそ"], ["悪", "わる"], ["慣", "な"], ["戻", "もど"], ["払", "はら"], ["抜", "ぬ"], ["押", "お"], ["招", "まね"], ["持", "も"], ["探", "さが"], ["撮", "と"], ["教", "おし"], ["新", "あたら"], ["方", "かた"], ["日", "ひ"], ["早", "はや"], ["明", "あか"], ["易", "やさ"], ["星", "ほし"], ["春", "はる"], ["昼", "ひる"], ["晩", "ばん"], ["晴", "は"], ["暇", "ひま"], ["暑", "あつ"], ["暖", "あたた"], ["暗", "くら"], ["曲", "ま"], ["書", "か"], ["服", "ふく"], ["朝", "あさ"], ["木", "き"], ["本", "ほん"], ["机", "つくえ"], ["来", "き"], ["柔", "やわ"], ["楽", "たの"], ["橋", "はし"], ["次", "つぎ"], ["欲", "ほ"], ["歌", "うた"], ["止", "と"], ["正", "ただ"], ["歩", "ある"], ["歯", "は"], ["死", "し"], ["残", "のこ"], ["母", "はは"], ["比", "くら"], ["気", "き"], ["水", "みず"], ["決", "き"], ["泊", "と"], ["泳", "およ"], ["浴", "あ"], ["消", "け"], ["涼", "すず"], ["混", "こ"], ["減", "へ"], ["測", "はか"], ["熱", "ねつ"], ["父", "ちち"], ["物", "もの"], ["犬", "いぬ"], ["猫", "ねこ"], ["甘", "あま"], ["申", "もう"], ["町", "まち"], ["疲", "つか"], ["痛", "いた"], ["盗", "ぬす"], ["直", "なお"], ["眠", "ねむ"], ["着", "き"], ["知", "し"], ["短", "みじか"], ["確", "たし"], ["磨", "みが"], ["祭", "まつ"], ["私", "わたし"], ["空", "そら"], ["窓", "まど"], ["立", "た"], ["答", "こた"], ["箱", "はこ"], ["紙", "かみ"], ["細", "こま"], ["終", "お"], ["続", "つづ"], ["締", "し"], ["置", "お"], ["習", "なら"], ["考", "かんが"], ["聞", "き"], ["脱", "ぬ"], ["花", "はな"], ["茶", "ちゃ"], ["落", "お"], ["薬", "くすり"], ["行", "い"], ["見", "み"], ["覚", "おぼ"], ["覧", "らん"], ["親", "おや"], ["触", "さわ"], ["言", "い"], ["訳", "わけ"], ["試", "ため"], ["話", "はな"], ["読", "よ"], ["調", "しら"], ["買", "か"], ["貸", "か"], ["貼", "は"], ["贈", "おく"], ["走", "はし"], ["起", "お"], ["越", "こ"], ["足", "あし"], ["踏", "ふ"], ["車", "くるま"], ["辛", "から"], ["込", "こ"], ["迎", "むか"], ["近", "ちか"], ["返", "かえ"], ["送", "おく"], ["通", "とお"], ["速", "はや"], ["連", "つ"], ["遅", "おく"], ["遊", "あそ"], ["運", "はこ"], ["道", "みち"], ["選", "えら"], ["酒", "さけ"], ["重", "おも"], ["金", "かね"], ["長", "なが"], ["閉", "し"], ["開", "あ"], ["間", "あいだ"], ["降", "ふ"], ["隣", "となり"], ["難", "むずか"], ["雨", "あめ"], ["雪", "ゆき"], ["雲", "くも"], ["青", "あお"], ["静", "しず"], ["靴", "くつ"], ["頭", "あたま"], ["頼", "たの"], ["願", "ねが"], ["食", "た"], ["飯", "はん"], ["飲", "の"], ["飾", "かざ"], ["駅", "えき"], ["高", "たか"], ["髪", "かみ"], ["鳴", "な"], ["黒", "くろ"], ["一人", "ひとり"], ["一冊", "いっさつ"], ["一度", "いちど"], ["一日", "いちにち"], ["一緒", "いっしょ"], ["丁寧", "ていねい"], ["七人", "しちにん"], ["七時", "しちじ"], ["丈夫", "じょうぶ"], ["三人", "さんにん"], ["三時", "さんじ"], ["上手", "じょうず"], ["上着", "うわぎ"], ["世界", "せかい"], ["中止", "ちゅうし"], ["主語", "しゅご"], ["九人", "きゅうにん"], ["九時", "くじ"], ["予報", "よほう"], ["予定", "よてい"], ["予約", "よやく"], ["二人", "ふたり"], ["二冊", "にさつ"], ["二回", "にかい"], ["二階", "にかい"], ["五人", "ごにん"], ["五時", "ごじ"], ["京都", "きょうと"], ["人数", "にんずう"], ["今年", "ことし"], ["今日", "きょう"], ["今朝", "けさ"], ["今週", "こんしゅう"], ["仕事", "しごと"], ["代表", "だいひょう"], ["以上", "いじょう"], ["以下", "いか"], ["以内", "いない"], ["以外", "いがい"], ["休憩", "きゅうけい"], ["休館", "きゅうかん"], ["会員", "かいいん"], ["会場", "かいじょう"], ["会社", "かいしゃ"], ["会話", "かいわ"], ["会議", "かいぎ"], ["住所", "じゅうしょ"], ["体調", "たいちょう"], ["体重", "たいじゅう"], ["何人", "なんにん"], ["何度", "なんど"], ["何時", "なんじ"], ["何番", "なんばん"], ["作文", "さくぶん"], ["作業", "さぎょう"], ["便利", "べんり"], ["保管", "ほかん"], ["値段", "ねだん"], ["停止", "ていし"], ["健康", "けんこう"], ["元気", "げんき"], ["先月", "せんげつ"], ["先生", "せんせい"], ["先週", "せんしゅう"], ["入口", "いりぐち"], ["全部", "ぜんぶ"], ["八人", "はちにん"], ["八時", "はちじ"], ["公園", "こうえん"], ["六人", "ろくにん"], ["六時", "ろくじ"], ["内容", "ないよう"], ["写真", "しゃしん"], ["出張", "しゅっちょう"], ["出発", "しゅっぱつ"], ["切符", "きっぷ"], ["別々", "べつべつ"], ["利用", "りよう"], ["到着", "とうちゃく"], ["努力", "どりょく"], ["勉強", "べんきょう"], ["医者", "いしゃ"], ["十人", "じゅうにん"], ["十分", "じゅっぷん"], ["十時", "じゅうじ"], ["十脚", "じゅっきゃく"], ["千円", "せんえん"], ["午前", "ごぜん"], ["午後", "ごご"], ["半分", "はんぶん"], ["印刷", "いんさつ"], ["原稿", "げんこう"], ["去年", "きょねん"], ["参加", "さんか"], ["受付", "うけつけ"], ["台風", "たいふう"], ["各自", "かくじ"], ["合格", "ごうかく"], ["同僚", "どうりょう"], ["名前", "なまえ"], ["問題", "もんだい"], ["四人", "よにん"], ["四時", "よじ"], ["土産", "みやげ"], ["地図", "ちず"], ["場合", "ばあい"], ["場所", "ばしょ"], ["変更", "へんこう"], ["夏休", "なつやす"], ["夜遅", "よるおそ"], ["大事", "だいじ"], ["大切", "たいせつ"], ["大阪", "おおさか"], ["学校", "がっこう"], ["学生", "がくせい"], ["安全", "あんぜん"], ["家族", "かぞく"], ["宿題", "しゅくだい"], ["将来", "しょうらい"], ["小説", "しょうせつ"], ["少々", "しょうしょう"], ["山田", "やまだ"], ["工事", "こうじ"], ["工場", "こうじょう"], ["平日", "へいじつ"], ["店員", "てんいん"], ["建物", "たてもの"], ["弁当", "べんとう"], ["当日", "とうじつ"], ["復習", "ふくしゅう"], ["心配", "しんぱい"], ["必要", "ひつよう"], ["情報", "じょうほう"], ["意味", "いみ"], ["意見", "いけん"], ["手伝", "てつだ"], ["手袋", "てぶくろ"], ["手順", "てじゅん"], ["担当", "たんとう"], ["招待", "しょうたい"], ["拝見", "はいけん"], ["掃除", "そうじ"], ["授業", "じゅぎょう"], ["提出", "ていしゅつ"], ["換気", "かんき"], ["操作", "そうさ"], ["故障", "こしょう"], ["教室", "きょうしつ"], ["散歩", "さんぽ"], ["文章", "ぶんしょう"], ["料理", "りょうり"], ["新聞", "しんぶん"], ["方法", "ほうほう"], ["旅行", "りょこう"], ["日時", "にちじ"], ["日本", "にほん"], ["明日", "あした"], ["映画", "えいが"], ["昨日", "きのう"], ["時計", "とけい"], ["時間", "じかん"], ["景色", "けしき"], ["書類", "しょるい"], ["最初", "さいしょ"], ["最後", "さいご"], ["最近", "さいきん"], ["有名", "ゆうめい"], ["未定", "みてい"], ["未満", "みまん"], ["本当", "ほんとう"], ["条件", "じょうけん"], ["来年", "らいねん"], ["来月", "らいげつ"], ["来週", "らいしゅう"], ["東京", "とうきょう"], ["東口", "ひがしぐち"], ["果物", "くだもの"], ["案内", "あんない"], ["椅子", "いす"], ["様子", "ようす"], ["機械", "きかい"], ["残念", "ざんねん"], ["残業", "ざんぎょう"], ["毎日", "まいにち"], ["毎晩", "まいばん"], ["毎月", "まいつき"], ["毎朝", "まいあさ"], ["注意", "ちゅうい"], ["洗濯", "せんたく"], ["添付", "てんぷ"], ["準備", "じゅんび"], ["漢字", "かんじ"], ["無理", "むり"], ["片付", "かたづ"], ["物語", "ものがたり"], ["玄関", "げんかん"], ["理由", "りゆう"], ["用意", "ようい"], ["田中", "たなか"], ["留学", "りゅうがく"], ["留守", "るす"], ["番号", "ばんごう"], ["病院", "びょういん"], ["発表", "はっぴょう"], ["発見", "はっけん"], ["百円", "ひゃくえん"], ["目的", "もくてき"], ["相談", "そうだん"], ["研修", "けんしゅう"], ["確認", "かくにん"], ["空港", "くうこう"], ["簡単", "かんたん"], ["約束", "やくそく"], ["終了", "しゅうりょう"], ["経験", "けいけん"], ["結婚", "けっこん"], ["結果", "けっか"], ["練習", "れんしゅう"], ["習慣", "しゅうかん"], ["能力", "のうりょく"], ["自由", "じゆう"], ["至急", "しきゅう"], ["苦手", "にがて"], ["荷物", "にもつ"], ["菓子", "かし"], ["規則", "きそく"], ["親切", "しんせつ"], ["言葉", "ことば"], ["計画", "けいかく"], ["試合", "しあい"], ["試験", "しけん"], ["説明", "せつめい"], ["調子", "ちょうし"], ["財布", "さいふ"], ["貯金", "ちょきん"], ["資料", "しりょう"], ["質問", "しつもん"], ["趣味", "しゅみ"], ["辞書", "じしょ"], ["近所", "きんじょ"], ["返事", "へんじ"], ["返信", "へんしん"], ["送信", "そうしん"], ["連絡", "れんらく"], ["週末", "しゅうまつ"], ["運動", "うんどう"], ["運転", "うんてん"], ["道具", "どうぐ"], ["遠慮", "えんりょ"], ["部下", "ぶか"], ["部品", "ぶひん"], ["部屋", "へや"], ["部長", "ぶちょう"], ["都合", "つごう"], ["野菜", "やさい"], ["銀行", "ぎんこう"], ["開始", "かいし"], ["間違", "まちが"], ["階段", "かいだん"], ["電気", "でんき"], ["電源", "でんげん"], ["電話", "でんわ"], ["電車", "でんしゃ"], ["音楽", "おんがく"], ["順番", "じゅんばん"], ["頭痛", "ずつう"], ["館内", "かんない"], ["駅前", "えきまえ"], ["駅員", "えきいん"], ["一時間", "いちじかん"], ["三十分", "さんじゅっぷん"], ["三年間", "さんねんかん"], ["世界中", "せかいじゅう"], ["予定表", "よていひょう"], ["交差点", "こうさてん"], ["人数分", "にんずうぶん"], ["他動詞", "たどうし"], ["会社員", "かいしゃいん"], ["会議中", "かいぎちゅう"], ["会議室", "かいぎしつ"], ["使役形", "しえきけい"], ["冷蔵庫", "れいぞうこ"], ["勉強会", "べんきょうかい"], ["十年前", "じゅうねんまえ"], ["午前中", "ごぜんちゅう"], ["博物館", "はくぶつかん"], ["参加者", "さんかしゃ"], ["受身形", "うけみけい"], ["喫茶店", "きっさてん"], ["図書館", "としょかん"], ["土曜日", "どようび"], ["大丈夫", "だいじょうぶ"], ["尊敬語", "そんけいご"], ["意向形", "いこうけい"], ["担当者", "たんとうしゃ"], ["招待状", "しょうたいじょう"], ["授業中", "じゅぎょうちゅう"], ["日曜日", "にちようび"], ["日本語", "にほんご"], ["映画館", "えいがかん"], ["月曜日", "げつようび"], ["水曜日", "すいようび"], ["火曜日", "かようび"], ["発表会", "はっぴょうかい"], ["研究室", "けんきゅうしつ"], ["確認済", "かくにんず"], ["終了後", "しゅうりょうご"], ["結婚式", "けっこんしき"], ["美容院", "びよういん"], ["自動詞", "じどうし"], ["自習室", "じしゅうしつ"], ["自転車", "じてんしゃ"], ["試験中", "しけんちゅう"], ["説明書", "せつめいしょ"], ["謙譲語", "けんじょうご"], ["身分証", "みぶんしょう"], ["辞書形", "じしょけい"], ["返却箱", "へんきゃくばこ"], ["連絡先", "れんらくさき"], ["運動会", "うんどうかい"], ["郵便局", "ゆうびんきょく"], ["金曜日", "きんようび"], ["三日", "みっか"], ["二時間", "にじかん"], ["天気予報", "てんきよほう"], ["携帯電話", "けいたいでんわ"], ["筆記用具", "ひっきようぐ"], ["五十分", "ごじゅっぷん"], ["五百円", "ごひゃくえん"], ["十八歳", "じゅうはっさい"], ["四十五日間", "よんじゅうごにちかん"], ["造", "つく"], ["二時", "にじ"], ["九時五十分", "くじごじゅっぷん"], ["十分前", "じゅっぷんまえ"], ["漬", "つ"]]);
@@ -3252,7 +3584,7 @@ function ktAlignReading(jp,kana){
  const focus=document.getElementById('td-focus-reader');
  const skip='ruby,rt,rp,script,style,textarea,input,select,option,svg,canvas,code,pre,[contenteditable=true],.kanji-card-symbol,.kanji-character,.kt-row-symbol,.kana-reading,.example-kana,.romaji-reading,.td-reading-assessment,.ad-japanese,.td-ruby-toolbar,[data-td-ruby-toggle],#td-sidebar,#td-bottom-nav,.td-immersive[data-kind=en]';
  function annotate(scope){if(!scope)return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT),nodes=[];let n;
-  while(n=walker.nextNode())if(/[一-龯]/.test(n.data)&&!n.parentElement?.closest(skip))nodes.push(n);
+  while(n=walker.nextNode())if(/[一-龯]/.test(n.data)&&!n.parentElement?.closest(skip+',[data-ui-language],[data-td-message],.td-reading-switch') && n.parentElement?.closest(".focus-copy,.focus-example,.material-body,.reading,.mc-question,.review-question,.jx-question,.jx-passage,.ad-japanese,.ad-quiz,.example-sentence,.kt-panel,.story-japanese,[lang=\"ja\"]:not(html)") && !window.tadicobaUI?.isLocalized(n))nodes.push(n);
   for(const node of nodes){const text=node.data,frag=document.createDocumentFragment();let index=0,start=0;
    while(index<text.length){if(!/[一-龯]/.test(text[index])){index++;continue}const rest=text.slice(index),explicit=rest.match(/^([一-龯々]+[ぁ-ゖ]*?)[（(]([ぁ-ゖー]+)[）)]/),candidates=keys.get(text[index])||[];
     const word=candidates.find(w=>rest.startsWith(w)&&(!/[一-龯々]/.test(w.at(-1))||!/[一-龯々]/.test(text[index+w.length]||'')));
@@ -12467,14 +12799,14 @@ let storageKey='tadicoba-english-'+activeLevel.toLowerCase()+'-v1';const choiceK
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(valid(saved))state=saved;last=localStorage.getItem(choiceKey)||''}catch(e){}
 function valid(s){return !!s&&(s.level===activeLevel||(!s.level&&activeLevel==='A1'))&&s.version===1&&Number.isInteger(s.day)&&s.day>=1&&s.day<=7&&s.drafts&&typeof s.drafts==='object'&&!Array.isArray(s.drafts)&&Object.entries(s.drafts).every(([day,a])=>/^[1-7]$/.test(day)&&Array.isArray(a)&&(activeLevel==='A1'?[5,lessons[+day-1].questions.length]:[lessons[+day-1].questions.length]).includes(a.length)&&a.every(v=>Number.isInteger(v)&&v>=-1&&v<4))&&Array.isArray(s.attempts)&&s.attempts.length<=1000&&s.attempts.every(a=>a&&Number.isInteger(a.day)&&a.day>=1&&a.day<=7&&Array.isArray(a.answers)&&(activeLevel==='A1'?[5,lessons[a.day-1].questions.length]:[lessons[a.day-1].questions.length]).includes(a.answers.length)&&a.answers.every(v=>Number.isInteger(v)&&v>=0&&v<4)&&typeof a.at==='string'&&Number.isFinite(Date.parse(a.at)))}
-function persist(){state.level=activeLevel;try{localStorage.setItem(storageKey,JSON.stringify(state));$('#tde-status').textContent='Progres Inggris tersimpan di browser ini.';return true}catch(e){$('#tde-status').textContent='Penyimpanan gagal. Ekspor cadangan sebelum menutup halaman.';return false}}
+function persist(){state.level=activeLevel;try{localStorage.setItem(storageKey,JSON.stringify(state));tdMessages.bind($('#tde-status'),'englishSaved');return true}catch(e){tdMessages.unbind($('#tde-status'));$('#tde-status').textContent='Penyimpanan gagal. Ekspor cadangan sebelum menutup halaman.';return false}}
 function setEnglishLevel(next){if(!levelBanks[next]||next===activeLevel)return;if(!persist()){levelSelect.value=activeLevel;return;}stopAudio();activeLevel=next;lessons=levelBanks[next];storageKey='tadicoba-english-'+next.toLowerCase()+'-v1';state={version:1,level:next,day:1,drafts:{},attempts:[]};try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(valid(saved))state=saved;localStorage.setItem('tadicoba-english-level-v1',next)}catch(e){}tab='home';render();updateResume();content.scrollTop=0;content.focus();}
-const levelBox=document.createElement('div');levelBox.className='tde-level-select';levelBox.innerHTML='<label for="tde-level">Level pelajaran</label><select id="tde-level"><option>A1</option><option>A2</option><option>B1</option></select><small>7 modul per level · progres terpisah</small>';english.querySelector('.tde-tabs').prepend(levelBox);const levelSelect=levelBox.querySelector('select');levelSelect.value=activeLevel;levelSelect.onchange=()=>setEnglishLevel(levelSelect.value);
+const levelBox=document.createElement('div');levelBox.className='tde-level-select';levelBox.innerHTML='<label for="tde-level">Level pelajaran</label><select id="tde-level"><option>A1</option><option>A2</option><option>B1</option></select><small>7 modul per level · progres terpisah</small>';english.querySelector('.tde-tabs').prepend(levelBox);const levelSelect=levelBox.querySelector('select');tdMessages.bind(levelBox.querySelector('small'),'englishModules');levelSelect.value=activeLevel;levelSelect.onchange=()=>setEnglishLevel(levelSelect.value);
 function stopAudio(){try{window.speechSynthesis?.cancel()}catch(e){}}
 let pendingDialogs=[];
 function closeDialogs(){document.querySelectorAll('dialog[open]').forEach(d=>{if(!pendingDialogs.includes(d))pendingDialogs.push(d);d.close()})}
 function showPicker(){stopAudio();closeDialogs();document.documentElement.dataset.tdCourse='picker';picker.hidden=false;english.hidden=true;$('#compass-v2').inert=true;updateResume();$('#tdl-title').focus();window.scrollTo(0,0)}
-function updateResume(){const b=$('#tdl-resume');b.hidden=!['jp','en'].includes(last);b.textContent='Lanjutkan '+(last==='en'?'Bahasa Inggris · '+activeLevel+' · Day '+state.day:'Bahasa Jepang')+' →'}
+function updateResume(){const b=$('#tdl-resume');b.hidden=!['jp','en'].includes(last);tdMessages.bind(b,last==='en'?'resumeEnglish':'resumeJapanese',{level:activeLevel,day:state.day})}
 let courseTransitionBusy=false;
 function enterCourse(course){
 if(courseTransitionBusy||!['jp','en'].includes(course))return;
@@ -12527,7 +12859,7 @@ function openNaoEnglish(){if(!naoEnglishDialog){naoEnglishDialog=document.create
 if(!naoEnglishDialog.open)naoEnglishDialog.showModal();}
 function maybeNaoEnglish(){let seen=false;try{seen=localStorage.getItem('tadicoba-en-nao-guide-v1')==='seen'}catch(e){}if(!seen)setTimeout(()=>{if(document.documentElement.dataset.tdCourse==='en')openNaoEnglish()},750);}
 
-function render(){levelSelect.value=activeLevel;const badge=english.querySelector('.tdl-tag');if(badge)badge.textContent=activeLevel+' · 7 modul';english.dataset.enLevel=activeLevel;english.querySelectorAll('[data-en-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.enTab===tab?'page':'false'));if(tab==='home'){const done=passed().size;content.innerHTML=`<div class="sage-welcome"><h1>Selamat belajar lagi!</h1><p>Satu langkah kecil, setiap hari.</p></div><div class="sage-dashboard"><section class="tde-panel sage-hero"><div><p class="tdl-eyebrow">Kursus ${activeLevel}</p><h2>Lanjutkan ${activeLevel} · Day ${state.day}</h2><h3>${esc(lessons[state.day-1].title)}</h3><p>${esc(lessons[state.day-1].goal)}</p><button class="tdl-button tdl-primary" data-en-day="${state.day}">Lanjutkan belajar →</button></div><div class="sage-nao">${sageNaoAvatar("nao-home")}<span>Belajar bersama Nao</span></div></section><aside class="sage-side"><section class="tde-panel"><h2>Progres belajarmu</h2><p>${done} dari 7 modul selesai</p><progress max="7" value="${done}"></progress><div class="sage-dots">${lessons.map((_,i)=>`<button data-en-day="${i+1}" title="Day ${i+1}" class="${passed().has(i+1)?'done':''}">${passed().has(i+1)?'✓':i+1}</button>`).join('')}</div></section><section class="tde-panel"><h2>Bingung mulai dari mana?</h2><p>Nao bantu susun langkah pertamamu.</p><button class="tdl-button" id="sage-guide">Buka tutorial →</button></section></aside></div><div class="sage-start">${activeLevel==='A1'?'<b>Baru mulai?</b> Alfabet → Verbs dasar → Day 1 <button class="tdl-button" data-extra-tab="basics">Mulai dari dasar →</button>':'<b>Level '+activeLevel+'</b> Materi → contoh → bacaan → latihan <button class="tdl-button" data-extra-tab="learn">Buka materi level ini →</button>'}</div><h2 class="sage-heading">Latihan hari ini</h2><div class="sage-practice"><button class="tde-day" data-extra-tab="stories"><span class="sage-symbol">▤</span><strong>Baca cerita</strong><p>5 cerita · ${activeLevel}</p><span>Mulai membaca →</span></button><button class="tde-day" id="sage-speak"><span class="sage-symbol">♬</span><strong>Latihan speaking</strong><p>5 kalimat dasar dengan mikrofon</p><span>Mulai berbicara →</span></button><button class="tde-day" data-extra-tab="vocab"><span class="sage-symbol">Aa</span><strong>Ulangi kosakata</strong><p>Pilih kata dari Day 1–7</p><span>Buka kosakata →</span></button></div><details class="sage-modules"><summary>Lihat semua 7 modul</summary><div class="tde-grid">${dayCards()}</div></details>`;bindExtra();content.querySelector('#sage-guide').onclick=openNaoEnglish;content.querySelector('#sage-speak').onclick=()=>{const b=[...english.querySelectorAll('.tde-tabs button')].find(x=>x.textContent==='Latihan berbicara');if(b)b.click();};}
+function render(){levelSelect.value=activeLevel;const badge=english.querySelector('.tdl-tag');if(badge)badge.textContent=activeLevel+' · 7 modul';english.dataset.enLevel=activeLevel;english.querySelectorAll('[data-en-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.enTab===tab?'page':'false'));if(tab==='home'){const done=passed().size;content.innerHTML=`<div class="sage-welcome"><h1>Selamat belajar lagi!</h1><p>Satu langkah kecil, setiap hari.</p></div><div class="sage-dashboard"><section class="tde-panel sage-hero"><div><p class="tdl-eyebrow">Kursus ${activeLevel}</p><h2>Lanjutkan ${activeLevel} · Day ${state.day}</h2><h3>${esc(lessons[state.day-1].title)}</h3><p>${esc(lessons[state.day-1].goal)}</p><button class="tdl-button tdl-primary" data-en-day="${state.day}">Lanjutkan belajar →</button></div><div class="sage-nao">${sageNaoAvatar("nao-home")}<span>Belajar bersama Nao</span></div></section><aside class="sage-side"><section class="tde-panel"><h2>Progres belajarmu</h2><p>${done} dari 7 modul selesai</p><progress max="7" value="${done}"></progress><div class="sage-dots">${lessons.map((_,i)=>`<button data-en-day="${i+1}" title="Day ${i+1}" class="${passed().has(i+1)?'done':''}">${passed().has(i+1)?'✓':i+1}</button>`).join('')}</div></section><section class="tde-panel"><h2>Bingung mulai dari mana?</h2><p>Nao bantu susun langkah pertamamu.</p><button class="tdl-button" id="sage-guide">Buka tutorial →</button></section></aside></div><div class="sage-start">${activeLevel==='A1'?'<b>Baru mulai?</b> Alfabet → Verbs dasar → Day 1 <button class="tdl-button" data-extra-tab="basics">Mulai dari dasar →</button>':'<b>Level '+activeLevel+'</b> Materi → contoh → bacaan → latihan <button class="tdl-button" data-extra-tab="learn">Buka materi level ini →</button>'}</div><h2 class="sage-heading">Latihan hari ini</h2><div class="sage-practice"><button class="tde-day" data-extra-tab="stories"><span class="sage-symbol">▤</span><strong>Baca cerita</strong><p>5 cerita · ${activeLevel}</p><span>Mulai membaca →</span></button><button class="tde-day" id="sage-speak"><span class="sage-symbol">♬</span><strong>Latihan speaking</strong><p>5 kalimat dasar dengan mikrofon</p><span>Mulai berbicara →</span></button><button class="tde-day" data-extra-tab="vocab"><span class="sage-symbol">Aa</span><strong>Ulangi kosakata</strong><p>Pilih kata dari Day 1–7</p><span>Buka kosakata →</span></button></div><details class="sage-modules"><summary>Lihat semua 7 modul</summary><div class="tde-grid">${dayCards()}</div></details>`;bindExtra();content.querySelector('#sage-guide').onclick=openNaoEnglish;content.querySelector('#sage-speak').onclick=()=>{const b=[...english.querySelectorAll('.tde-tabs button')].find(x=>['Latihan berbicara','スピーキング練習'].includes(x.textContent.trim()));if(b)b.click();};}
 
 else if(tab==='basics')renderBasics();else if(tab==='verbs')renderVerbs();else if(tab==='stories')renderStories();else if(tab==='learn')renderLesson();else if(tab==='vocab'){content.innerHTML='<section class="tde-panel"><p class="tdl-eyebrow">'+lessons.reduce((n,l)=>n+l.vocab.length,0)+' kata · '+activeLevel+'</p><h2>Kosakata level '+activeLevel+'</h2><label>Filter Day <select id="tde-vocab-day"><option value="">Semua Day</option>'+lessons.map((l,i)=>'<option value="'+i+'">Day '+(i+1)+'</option>').join('')+'</select></label><div class="tde-scroll"><table><thead><tr><th>Day</th><th>English</th><th>Indonesia</th></tr></thead><tbody id="tde-vocab-rows"></tbody></table></div></section>';renderWords();$('#tde-vocab-day').onchange=renderWords}else renderResults();bindDays()}
 function renderWords(){const v=$('#tde-vocab-day').value;$('#tde-vocab-rows').innerHTML=lessons.flatMap((l,i)=>v!==''&&+v!==i?[]:l.vocab.map(w=>'<tr><td>'+(i+1)+'</td><td lang="en">'+esc(w[0])+'</td><td>'+esc(w[1])+'</td></tr>')).join('')}
@@ -12602,7 +12934,7 @@ for(const [lang,selector]of [['en','#td-english .tde-tabs'],['jp','#compass-v2 a
 })();
 </script><script id="td-kanji-mobile-tabs-script">(function(){
 'use strict';
-const mobile=matchMedia('(max-width:760px)');let serial=0,observers=[];
+const mobile=matchMedia('(max-width:960px)');let serial=0,observers=[];
 function cleanConflictArtifact(){
   if(!document.body)return;
   [...document.body.childNodes].forEach(node=>{
@@ -12648,7 +12980,7 @@ function ktReadingUse(card,parts){
  const next=parts[parts.indexOf(entry)+1]?.text||'';
  const fullKun=isKun?kun.find(s=>s.startsWith(read)&&next.startsWith(s.slice(read.length))):null;
  const suffix=fullKun?fullKun.slice(read.length):'';
- return 'Contoh ini: '+target+suffix+'（'+(fullKun||read)+'） · '+(isOn?'On’yomi':'Kun’yomi');
+ return {word:target+suffix+'（'+(fullKun||read)+'）',type:isOn?'On’yomi':'Kun’yomi'};
 }
 function ktAddFurigana(card){
  const example=card.querySelector('.kanji-example-box'),sentence=example?.querySelector('.example-sentence'),kana=example?.querySelector('.example-kana');
@@ -12662,7 +12994,7 @@ function ktAddFurigana(card){
  }
  example.classList.add('kt-furigana-ready');
  const use=ktReadingUse(card,parts);
- if(use){const note=document.createElement('p');note.className='kt-reading-use';note.textContent=use;example.append(note);}
+ if(use){const note=document.createElement('p');note.className='kt-reading-use';tdMessages.bind(note,'kanjiReading',use);example.append(note);}
 }
 function ktRemoveFurigana(card){
  card.querySelectorAll('.example-sentence[data-kt-original]').forEach(n=>{n.textContent=n.dataset.ktOriginal;delete n.dataset.ktOriginal;});
@@ -12685,8 +13017,8 @@ function enhanceCard(card){
   const readingSummary=document.createElement('div');readingSummary.className='kt-reading-summary';
   const meaningLabel=document.createElement('strong');meaningLabel.textContent='Arti';readingSummary.append(meaningLabel,document.createTextNode(center.querySelector('.kanji-card-meaning')?.textContent||''));
   const sentence=panels[1].querySelector('.example-sentence'),translation=panels[1].querySelector('.example-translation');
-  if(sentence)readingSummary.append(sentence.cloneNode(true));if(translation)readingSummary.append(translation.cloneNode(true));const readingUse=panels[1].querySelector('.kt-reading-use');if(readingUse)readingSummary.append(readingUse.cloneNode(true));const plainKana=panels[1].querySelector('.example-kana');if(plainKana&&!sentence?.querySelector('ruby'))readingSummary.append(plainKana.cloneNode(true));panels[0].append(readingSummary);
-  if(!panels[1].children.length){const p=document.createElement('p');p.className='kt-note';p.textContent='Contoh penggunaan belum tersedia untuk kanji ini.';panels[1].append(p);}
+  if(sentence)readingSummary.append(sentence.cloneNode(true));if(translation)readingSummary.append(translation.cloneNode(true));const readingUse=panels[1].querySelector('.kt-reading-use');if(readingUse)readingSummary.append(tdMessages.clone(readingUse));const plainKana=panels[1].querySelector('.example-kana');if(plainKana&&!sentence?.querySelector('ruby'))readingSummary.append(plainKana.cloneNode(true));panels[0].append(readingSummary);
+  if(!panels[1].children.length){const p=document.createElement('p');p.className='kt-note';tdMessages.bind(p,'kanjiMissing');panels[1].append(p);}
   function choose(i,focus){
    card.dataset.ktTab=String(i);[...tabs.children].forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;});
    if(i!==2){const close=panels[2].querySelector('.ks-player:not([hidden]) .ks-close');close?.click();}
@@ -12705,7 +13037,7 @@ function enhanceCard(card){
  const stroke=card.querySelector('[data-kt-panel="2"]');
  card.querySelectorAll('.ks-open,.ks-player').forEach(n=>{if(n.parentElement!==stroke)stroke.append(n);});
  let note=stroke.querySelector('.kt-note');
- if(!stroke.querySelector('.ks-open')&&!note){note=document.createElement('p');note.className='kt-note';note.textContent='Animasi goresan belum tersedia untuk kanji ini.';stroke.append(note);}
+ if(!stroke.querySelector('.ks-open')&&!note){note=document.createElement('p');note.className='kt-note';tdMessages.bind(note,'strokeMissing');stroke.append(note);}
  if(stroke.querySelector('.ks-open'))note?.remove();
 }
 function enhanceGrid(grid){
@@ -12755,7 +13087,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #compass-v2 .kt-group-title,
 #compass-v2 .kt-note,#compass-v2 .kt-pick{display:none}
 
-@media screen and (max-width:760px){
+@media screen and (max-width:960px){
   #compass-v2 .kanji-card-grid{display:block!important}
   #compass-v2 .kt-group{display:block;margin:0 0 16px;border:1px solid var(--td-line,#494056);border-radius:15px;overflow:hidden;background:var(--td-panel,var(--panel))}
   #compass-v2 .kt-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:12px 14px;cursor:pointer;background:var(--td-soft,#41324e);color:var(--td-text,var(--text));font-weight:650;font-size:14px;list-style:none}
@@ -12797,7 +13129,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   html.kt-mobile-kanji #nao-demo{display:none!important}
 }
 
-@media screen and (max-width:760px){
+@media screen and (max-width:960px){
   #compass-v2 .kt-group{border:0;background:transparent;overflow:visible;margin-bottom:22px}
   #compass-v2 .kt-group-title{border:1px solid var(--td-line);border-radius:12px;margin-bottom:10px;background:var(--td-soft);padding:13px 14px}
   #compass-v2 .kt-group-cards{padding:0;gap:9px}
@@ -12957,7 +13289,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      tableSizes.observe(scroll);
    }
  }
- function sync(){pending=false;prepareTables();const dailyTitle=dayTitles.get(control('day').value);if(dailyTitle)setText(title,dailyTitle);const ruby=control('ruby'),proxy=panel.querySelector('[data-fl-ruby]');setText(proxy,ruby.textContent);const pressed=ruby.getAttribute('aria-pressed')||String(reader.dataset.ruby!=='off');proxy.setAttribute('aria-pressed',pressed);for(const b of dayList.querySelectorAll('[data-fl-day]')){const active=b.dataset.flDay===control('day').value;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
+ function sync(){pending=false;prepareTables();const dailyTitle=dayTitles.get(control('day').value);if(dailyTitle)setText(title,window.tadicobaUI?.t(dailyTitle)??dailyTitle);const ruby=control('ruby'),proxy=panel.querySelector('[data-fl-ruby]');setText(proxy,ruby.textContent);const pressed=ruby.getAttribute('aria-pressed')||String(reader.dataset.ruby!=='off');proxy.setAttribute('aria-pressed',pressed);for(const b of dayList.querySelectorAll('[data-fl-day]')){const active=b.dataset.flDay===control('day').value;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
  }
  function schedule(){if(pending)return;pending=true;queueMicrotask(sync)}
  function show(value,focus=false){expanded=!!value;reader.dataset.flPanel=expanded?'open':'closed';panel.hidden=!expanded;panel.inert=!expanded;shade.hidden=!expanded;menu.setAttribute('aria-expanded',String(expanded));menu.setAttribute('aria-label',expanded?'Sembunyikan panel materi':'Tampilkan panel materi');if(!mobile.matches){try{localStorage.setItem('tadicoba-focus-panel-v1',expanded?'open':'closed')}catch{}}if(focus)(expanded?panel.querySelector('[aria-selected=true]'):menu).focus({preventScroll:true})}
@@ -12968,10 +13300,452 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  reader.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){e.preventDefault();e.stopPropagation();show(false,true)}},true);
  new MutationObserver(schedule).observe(reader,{childList:true,subtree:true});
  new MutationObserver(schedule).observe(reader,{attributes:true,attributeFilter:['open','data-ruby']});control('day').addEventListener('change',schedule);
+ document.addEventListener('tadicoba:ui-language',sync);
  show(mobile.matches?false:expanded);switchTab('sections');sync();
 })();
 
 </script>
+<script id="td-ui-localization">
+(() => {
+  const labels = new Map([["☰ Menu", "☰ メニュー"], ["Menu", "メニュー"], ["Ringkasan", "概要"], ["Dashboard", "ダッシュボード"], ["Aktivitas harian", "日々の活動"], ["Jepang · 45 hari", "日本語・45日間"], ["Akumulasi bulanan", "月間集計"], ["Rekap bulanan", "月間レポート"], ["Ruang untuk progresmu.", "学習の進捗を確認しましょう"], ["Agenda harian, kebiasaan, dan perjalanan menuju N4.", "毎日の予定と習慣、N4に向けた学習"], ["Agenda dapat diedit · riwayat contoh", "予定を編集できます・サンプル履歴"], ["Ritme belajar mingguan", "週間学習ペース"], ["7 hari terakhir · waktu latihan aktif dari jawaban terkirim", "直近7日間・提出済みの練習時間"], ["Penyelesaian tugas", "タスクの達成状況"], ["Agenda & prioritas", "予定と優先順位"], ["Tugas hari ini", "今日のタスク"], ["Belajar Jepang", "日本語学習"], ["Target harian", "一日の目標"], ["Target sesi", "学習目標"], ["Roadmap tuntas", "学習計画の達成状況"], ["Hasil latihan terakhir", "前回の練習結果"], ["Konsistensi kebiasaan", "習慣の継続"], ["Evaluasi hari ini", "今日の振り返り"], ["Hasil latihan per keterampilan", "技能別の練習結果"], ["Perjalanan 45 hari", "45日間の学習"], ["Periode", "期間"], ["Akumulasi waktu belajar", "学習時間の合計"], ["Alokasi waktu tercatat", "記録された時間の内訳"], ["Konsistensi aktivitas", "活動の継続状況"], ["Rekap per minggu", "週間集計"], ["Evaluasi bulanan", "月間の振り返り"], ["Prioritas bulan berikutnya", "来月の優先事項"], ["Personal activity workspace", "個人用アクティビティ管理"], ["Pengguna", "ユーザー"], ["Pengaturan", "設定"], ["Suara Nao · anak perempuan", "ナオの声・女の子"], ["Kurangi gerakan", "動きを減らす"], ["Sembunyikan Nao", "ナオを非表示"], ["Tampilkan Nao", "ナオを表示"], ["Lewati →", "スキップ →"], ["Satu ruang, dua perjalanan", "一つの場所、二つの学び"], ["Hari ini mau", "今日は何を"], ["belajar apa?", "学びますか？"], ["Perjalanan baru dimulai dari satu kata.", "新しい学びは一つの言葉から。"], ["Pilih bahasa yang ingin kamu jelajahi.", "学びたい言語を選んでください。"], ["Bahasa Jepang", "日本語"], ["Bahasa Inggris", "英語"], ["Pelajaran bahasa Inggris", "英語コース"], ["Lanjutkan pelajaran terakhir →", "前回のレッスンを続ける →"], ["Progres Jepang dan Inggris disimpan terpisah di browser ini.", "日本語と英語の進捗はこのブラウザに別々に保存されます。"], ["Jeda animasi", "アニメーションを一時停止"], ["Putar animasi", "アニメーションを再生"], ["Ganti pelajaran", "コースを切り替える"], ["Alfabet & membaca", "アルファベットと読み方"], ["Verbs", "動詞"], ["Cerita", "物語"], ["Tutorial Nao", "ナオのガイド"], ["Materi & latihan", "教材と練習"], ["Kosakata", "語彙"], ["Hasil & cadangan", "結果とバックアップ"], ["Dasar Jepang", "日本語の基礎"], ["Materi harian", "毎日の教材"], ["Materi Harian", "毎日の教材"], ["Kanji", "漢字"], ["Kotoba", "語彙"], ["Flashcard", "単語カード"], ["Flashcard kanji & kotoba", "漢字と語彙のカード"], ["Mode Berpetualang", "冒険モード"], ["Petualangan Nao", "ナオの冒険"], ["Simulasi JLPT", "JLPT模擬試験"], ["Pilih paket", "問題セットを選ぶ"], ["Mulai simulasi", "模擬試験を始める"], ["Contoh soal resmi ↗", "公式の例題 ↗"], ["Baca materi", "教材を読む"], ["Kerjakan 40 soal", "40問に取り組む"], ["Baca materi asli", "元の教材を読む"], ["Materi sebelum soal", "練習前の教材"], ["Baca materi, lalu klik Mulai latihan. Pilih satu dari empat jawaban untuk setiap soal.", "教材を読んでから「練習を始める」を押してください。各問で四つの選択肢から答えを選びます。"], ["Jawaban benar dan pembahasan ditampilkan setelah dikirim.", "提出後に正解と解説が表示されます。"], ["Kirim 40 jawaban & catat hadir", "40問の回答を提出して出席を記録"], ["Draf pilihan tersimpan.", "回答の下書きを保存しました。"], ["Jawab semua 40 soal sebelum mengirim.", "40問すべてに回答してから提出してください。"], ["Hadir tercatat.", "出席を記録しました。"], ["Hadir", "出席"], ["Hadir hari ini", "本日の出席済み"], ["Belum hadir", "未出席"], ["ABSENSI HARI INI", "本日の出席"], ["Soal baru", "新規問題"], ["Pengulangan", "復習"], ["Tuntas", "完了"], ["Perlu remedial", "再練習が必要"], ["Perlu diperiksa", "確認が必要"], ["Benar / setara", "正解・同じ意味"], ["Perlu diulang", "要復習"], ["Koreksi riwayat lama", "過去の回答を採点"], ["Benar", "正解"], ["Salah", "不正解"], ["✓ Benar", "✓ 正解"], ["✕ Salah", "✕ 不正解"], ["Masih salah", "不正解"], ["Belum ada jawaban dikirim.", "提出された回答はありません。"], ["Kunci:", "正解："], ["Jawabanmu:", "あなたの回答："], ["Jawaban sebelumnya:", "前回の回答："], ["Ulangi soal yang salah", "間違えた問題を解き直す"], ["Lanjutkan Belajar", "学習を続ける"], ["Mulai dari Hari 1.", "1日目から始めましょう。"], ["Target Review Hari Ini", "今日の復習目標"], ["Mulai review", "復習を始める"], ["Review tambahan", "追加の復習"], ["Bacaan soal", "読解文"], ["Periksa jawaban", "答えを確認"], ["Buka materi terkait", "関連教材を開く"], ["Soal berikutnya", "次の問題"], ["Lihat hasil review", "復習結果を見る"], ["Progres review tidak bisa disimpan di browser ini.", "このブラウザでは復習の進捗を保存できません。"], ["← Kembali", "← 戻る"], ["Kembali", "戻る"], ["← Sebelumnya", "← 前へ"], ["Sebelumnya", "前へ"], ["Berikutnya →", "次へ →"], ["Berikutnya", "次へ"], ["Lanjut →", "続ける →"], ["Lanjut", "続ける"], ["☰ Materi", "☰ 教材"], ["Materi", "教材"], ["Tampilkan panel materi", "教材パネルを開く"], ["Sembunyikan panel materi", "教材パネルを閉じる"], ["Tutup panel materi", "教材パネルを閉じる"], ["Navigasi materi harian", "毎日の教材の目次"], ["Navigasi bagian", "セクションの移動"], ["Daftar materi", "教材一覧"], ["Bacaan bagian aktif", "選択中の教材"], ["Posisi bacaan", "読書の進捗"], ["Bagian", "セクション"], ["Hari", "日"], ["Hari belajar", "学習日"], ["↔ Geser untuk kolom lainnya", "↔ 横にスクロールして他の列を表示"], ["Tabel materi", "教材の表"], ["Dengarkan", "音声を聞く"], ["Hentikan audio", "音声を止める"], ["Furigana ON", "ふりがな ON"], ["Furigana OFF", "ふりがな OFF"], ["Mulai latihan", "練習を始める"], ["Latihan →", "練習 →"], ["Klik teks Jepang bertanda ▶ untuk mendengarkan. Suara mengikuti perangkat.", "▶ の付いた日本語を押すと、端末の音声で聞けます。"], ["Pengantar", "はじめに"], ["Pola kalimat", "文型"], ["Bentuk kata kerja", "動詞の活用"], ["Bentuk kamus", "辞書形"], ["Kamus", "辞書形"], ["Potensial sopan", "丁寧な可能形"], ["Contoh kalimat", "例文"], ["Contoh", "例"], ["Catatan", "メモ"], ["Bacaan", "読み"], ["Arti", "意味"], ["Arti Indonesia", "インドネシア語の意味"], ["Bentuk", "形"], ["Goresan", "筆順"], ["Jumlah goresan", "画数"], ["Urutan goresan", "筆順"], ["Penanda belajar", "学習状況"], ["Cari kanji, arti, atau bacaan", "漢字・意味・読みで検索"], ["Cari kanji, arti, bacaan, atau contoh", "漢字・意味・読み・例文で検索"], ["Cari kanji, arti, kana, atau romaji", "漢字・意味・仮名・ローマ字で検索"], ["Cari kanji, bacaan, romaji, atau arti Indonesia", "漢字・読み・ローマ字・意味で検索"], ["Cari kata, hiragana, atau arti", "単語・ひらがな・意味で検索"], ["Kelompok", "分類"], ["Semua kelompok", "すべての分類"], ["Semua penanda", "すべての学習状況"], ["Penanda", "学習状況"], ["Hapus filter", "絞り込みを解除"], ["Belum dipelajari", "未学習"], ["Belum dilatih", "未練習"], ["Sedang belajar", "学習中"], ["Lancar", "習得済み"], ["Hiragana", "ひらがな"], ["Katakana", "カタカナ"], ["Buka Dasar Jepang", "日本語の基礎を開く"], ["Baca cerita", "物語を読む"], ["Daftar bab", "章一覧"], ["Pengaturan cerita", "物語の設定"], ["Pilihan kanji", "漢字レベル"], ["Sesuaikan bacaan", "読書設定"], ["Arti & pola kalimat", "意味と文型"], ["Log percakapan", "会話ログ"], ["☰ Log percakapan", "☰ 会話ログ"], ["Suara", "音声"], ["Peta", "地図"], ["Panduan", "ガイド"], ["Petunjuk Nao", "ナオのヒント"], ["Ekspor progres", "進捗をエクスポート"], ["Impor progres", "進捗をインポート"], ["Progres tersimpan di browser", "進捗はブラウザに保存されます"], ["Print / PDF", "印刷・PDF"], ["Cetak / Simpan PDF", "印刷・PDF保存"], ["Buka pratinjau cetak", "印刷プレビューを開く"], ["Cadangkan hasil (JSON)", "結果をバックアップ（JSON）"], ["Cadangkan progres belajar", "学習進捗をバックアップ"], ["Pulihkan cadangan", "バックアップを復元"], ["Alat belajar & cadangan", "学習ツールとバックアップ"], ["Batal", "キャンセル"], ["Simpan", "保存"], ["Ubah nama", "名前を変更"], ["Tutup", "閉じる"], ["Tutup ×", "閉じる ×"], ["Terang", "ライト"], ["Gelap", "ダーク"], ["Sistem", "システム設定"], ["Waktu perangkat", "端末の時刻"], ["Beranda", "ホーム"], ["Belajar", "学習"], ["Selamat belajar lagi!", "学習を再開しましょう！"], ["Satu langkah kecil, setiap hari.", "毎日、小さな一歩を。"], ["Belajar bersama Nao", "ナオと学ぶ"], ["Progres belajarmu", "学習の進捗"], ["Bingung mulai dari mana?", "どこから始めますか？"], ["Nao bantu susun langkah pertamamu.", "ナオが最初の一歩をサポートします。"], ["Buka tutorial →", "ガイドを開く →"], ["Lanjutkan belajar →", "学習を続ける →"], ["Latihan hari ini", "今日の練習"], ["Latihan speaking", "スピーキング練習"], ["Latihan berbicara", "スピーキング練習"], ["Mulai membaca →", "読み始める →"], ["Mulai berbicara →", "話し始める →"], ["Ulangi kosakata", "語彙を復習する"], ["Buka kosakata →", "語彙を開く →"], ["Lihat semua 7 modul", "全7レッスンを見る"], ["Hasil latihan", "練習結果"], ["Mulai dari dasar →", "基礎から始める →"], ["Buka materi level ini →", "このレベルの教材を開く →"], ["Filter Day", "学習日で絞り込む"], ["Semua Day", "すべての学習日"], ["Belum ada hasil untuk level ini.", "このレベルの結果はまだありません。"], ["Urungkan", "元に戻す"], ["Selesai", "完了"], ["selesai", "完了"], ["Tersisa", "残り"], ["Pekerjaan", "仕事"], ["Personal", "個人"], ["Kesehatan", "健康"], ["Sedang", "中"], ["Tinggi", "高"], ["Rendah", "低"], ["Menunggu", "確認待ち"], ["menit latihan aktif", "分の練習"], ["Nilai sudah dihitung", "採点済み"], ["Belum ada jawaban dikirim", "未提出"], ["Belum ada jawaban yang dikirim untuk hari belajar ini.", "この学習日の回答はまだ提出されていません。"], ["Latihan terkirim", "提出済みの練習"], ["Hari hadir", "出席日数"], ["Latihan dikirim", "提出した練習"], ["Waktu aktif", "実際の学習時間"], ["Rata-rata nilai", "平均点"], ["Dihitung satu kali per tanggal", "各日につき一回集計"], ["Termasuk pengulangan", "復習を含む"], ["Dari latihan yang sudah dikirim", "提出済みの練習を集計"], ["Percobaan yang sudah dinilai", "採点済みの練習"], ["Selamat datang.", "ようこそ。"], ["Nama panggilan", "ニックネーム"], ["Isi nama panggilan agar dashboard bisa menyapamu.", "ダッシュボードに表示するニックネームを入力してください。"], ["Maksimal 40 karakter. Nama ini untuk tampilan di browser ini, bukan akun login.", "40文字以内。このブラウザで表示名として使われます。"], ["Masuk ke dashboard", "ダッシュボードを開く"], ["Bantuan teks", "テキストのヒント"], ["▶ Putar ulang", "▶ もう一度聞く"], ["Normal · 1×", "通常速度・1倍"], ["Pelan · 0,72×", "ゆっくり・0.72倍"], ["Benar.", "正解です。"], ["Misi selesai!", "ミッション完了！"], ["Ayo ulas bersama Nao", "ナオと一緒に復習しましょう"], ["✓ Tuntas", "✓ 完了"], ["Ulangi jawaban keliru / kosong", "不正解・未回答の問題を解き直す"], ["Chapter berikutnya →", "次の章へ →"], ["Kembali ke peta", "マップに戻る"], ["Mulai ulang chapter ini", "この章を最初から始める"], ["Tidak ada kartu yang cocok.", "条件に合うカードがありません。"], ["Sesi selesai.", "セッション完了。"], ["Ketuk kartu / tekan Enter untuk membuka.", "カードを押すか Enter キーでめくります。"], ["Belum ada percakapan yang dibuka di chapter ini.", "この章の会話履歴はまだありません。"], ["Ganti pelajaran · Jepang / Inggris", "コースを切り替える・日本語／英語"], ["Buka menu", "メニューを開く"], ["Tutup menu", "メニューを閉じる"], ["Belum lancar membaca kana?", "仮名の読み方を復習しますか？"], ["Arah latihan", "練習の進め方"], ["Pilih jawaban", "答えを選ぶ"], ["Pilih satu jawaban", "答えを一つ選ぶ"], ["Setelah ini", "次のステップ"], ["Bahasa", "言語"], ["Bagian sebelumnya", "前のセクション"], ["Bagian berikutnya", "次のセクション"], ["Studio fokus", "集中学習"], ["Baca, pahami, lalu latih. Satu Day dalam satu waktu.", "読み、理解し、練習する。一日ずつ進めましょう。"], ["Pilih hari belajar", "学習日を選ぶ"], ["45 hari belajar", "45日間の学習"], ["PERJALANAN N4", "N4への学習"], ["Pilih hari, pelajari materinya, lalu kerjakan soal.", "学習日を選び、教材を読んでから問題を解きましょう。"], ["Materi + 40 soal", "教材と40問の練習"], ["RUANG TUMBUH, SETIAP HARI", "毎日少しずつ成長"], ["Sedikit setiap hari.", "毎日少しずつ。"], ["Lebih siap esok hari.", "明日の自信につなげよう。"], ["Lanjutkan perjalanan bahasa Jepangmu, satu materi dalam satu waktu.", "教材を一つずつ進め、日本語学習を続けましょう。"], ["FOKUS BERIKUTNYA", "次のおすすめ教材"], ["Fokus belajar", "学習の目標"], ["Agenda, latihan, dan langkah kecil yang terus bertambah.", "予定と練習を記録し、一歩ずつ進みましょう。"], ["Navigasi cepat", "クイックナビゲーション"], ["Pilih level kanji", "漢字レベルを選ぶ"], ["Portal cerita", "物語ライブラリ"], ["Cerita kecil,", "小さな物語、"], ["dunia yang luas.", "広がる世界。"], ["Kosakata & kanji", "語彙と漢字"], ["Memahami dialog", "会話理解"], ["Menyimak", "聴解"], ["Melengkapi kalimat", "文の穴埋め"], ["Tata bahasa", "文法"], ["Pemahaman bacaan", "読解"], ["Kosa kata", "語彙"], ["Mendengarkan", "聴解"], ["Kanji dan kosakata", "漢字と語彙"], ["Pengetahuan bahasa", "言語知識"], ["Kenali huruf, pahami bunyinya.", "文字とその発音を覚えましょう。"], ["Pilih cerita untuk hari ini.", "今日読む物語を選びましょう。"], ["← Tutup mode baca", "← 閲覧モードを閉じる"], ["Tutup mode baca", "閲覧モードを閉じる"], ["Mode baca per bagian", "セクション別の閲覧モード"], ["Ringkasan & soal", "あらすじと問題"], ["⛶ Layar penuh", "⛶ 全画面"], ["Keluar layar penuh", "全画面を終了"], ["Posisi bagian cerita", "物語の進捗"], ["Pengaturan Nao", "ナオの設定"], ["Ruang belajarmu", "学習スペース"], ["Buka menu navigasi", "ナビゲーションを開く"], ["Navigasi mobile", "モバイルナビゲーション"], ["Menu belajar Inggris", "英語学習メニュー"], ["Plan your day. Track your growth.", "今日の予定を立て、成長を記録しましょう。"], ["FONDASI MEMBACA · OPSIONAL", "読み方の基礎・任意"], ["Mulai dari huruf dasar atau ulangi bagian yang masih tertukar. Materi Day 1 tetap bisa dibuka kapan saja.", "基本の文字から始めるか、迷いやすい部分を復習しましょう。1日目の教材はいつでも開けます。"], ["Cek awal · 10 soal", "事前チェック・10問"], ["Aturan membaca", "読み方のルール"], ["Latihan kana", "仮名の練習"], ["Bagian dasar Jepang", "日本語の基礎のセクション"], ["Detail huruf", "文字の詳細"], ["Contoh kata:", "単語の例："], ["Contoh penggunaan belum tersedia untuk kanji ini.", "この漢字の用例はまだありません。"], ["Animasi goresan belum tersedia untuk kanji ini.", "この漢字の筆順アニメーションはまだありません。"], ["Kanji lainnya", "その他の漢字"], ["ONYOMI", "音読み"], ["KUNYOMI", "訓読み"], ["On’yomi", "音読み"], ["Kun’yomi", "訓読み"], ["7 modul per level · progres terpisah", "各レベル7レッスン・進捗はレベルごとに保存"], ["Progres Inggris tersimpan di browser ini.", "英語コースの進捗はこのブラウザに保存されます。"], ["Penyimpanan gagal. Ekspor cadangan sebelum menutup halaman.", "保存に失敗しました。ページを閉じる前にバックアップを保存してください。"], ["Pratinjau cetak", "印刷プレビュー"], ["Pratinjau belum siap. Tutup pratinjau lalu coba kembali.", "印刷プレビューの準備ができていません。閉じてからもう一度お試しください。"], ["Dokumen belum dapat disiapkan. Coba buka kembali pilihan cetak.", "文書を準備できませんでした。印刷設定を開き直してください。"], ["Siap dicetak. Pilih printer atau Simpan sebagai PDF di jendela cetak.", "印刷の準備ができました。プリンターまたは「PDFとして保存」を選んでください。"], ["Menyiapkan huruf Jepang…", "日本語フォントを準備しています…"], ["Print Dasar Jepang", "日本語の基礎を印刷"], ["Print Jepang 45 Hari", "日本語45日間の教材を印刷"], ["Materi dan Soal", "教材と問題"], ["Soal", "問題"], ["Nama:", "名前："], ["Tanggal:", "日付："], ["Terjemahan", "翻訳"], ["Tampilkan terjemahan", "翻訳を表示"], ["Sembunyikan terjemahan", "翻訳を非表示"], ["DENGARKAN CERITA", "物語を聞く"], ["Ikuti bacaan dengan suara Jepang.", "日本語の音声を聞きながら読みましょう。"], ["CERITA ORISINAL", "オリジナルストーリー"], ["Latihan JLPT", "JLPT対策"], ["PERSIAPAN UJIAN · N5 / N4", "試験対策・N5 / N4"], ["Riwayat latihan", "練習履歴"], ["Pilih paket latihan", "練習セットを選ぶ"], ["Mulai ujian", "試験を始める"], ["Lihat hasil", "結果を見る"], ["Kirim jawaban", "回答を提出"], ["Ulangi latihan", "練習をやり直す"], ["Acak soal", "問題をシャッフル"], ["Sumber", "出典"], ["Level", "レベル"], ["Hiragana & Katakana", "ひらがなとカタカナ"], ["Daftar kosakata", "語彙一覧"], ["Terjemahan Indonesia", "インドネシア語訳"], ["Kembali ke daftar cerita", "物語一覧に戻る"], ["Tema", "テーマ"], ["Pilih hari", "学習日を選ぶ"], ["Pilih level", "レベルを選ぶ"], ["Ukuran kertas", "用紙サイズ"], ["Potret", "縦向き"], ["Lanskap", "横向き"], ["Semua", "すべて"], ["Semua hari", "全日程"], ["Hanya materi", "教材のみ"], ["Hanya soal", "問題のみ"], ["Pilih jenis cetak", "印刷する内容を選ぶ"], ["Latihan pengucapan", "発音練習"], ["Mikrofon", "マイク"], ["🎙 Mulai bicara", "🎙 話し始める"], ["Audio contoh tidak tersedia.", "お手本の音声を利用できません。"], ["Jawaban benar", "正解"], ["Jawaban salah", "不正解"], ["Judul", "タイトル"], ["Arti kata", "単語の意味"], ["Romaji", "ローマ字"], ["Dalam bahasa Indonesia", "インドネシア語"], ["Bahasa antarmuka", "表示言語"], ["Level pelajaran", "学習レベル"], ["Print Kanji", "漢字を印刷"], ["Print Kanji · Tadicoba", "漢字の印刷 · Tadicoba"], ["Dasar Jepang · Focus & Stack · Tadicoba", "日本語の基礎 · Focus & Stack · Tadicoba"], ["Menyiapkan huruf Jepang...", "日本語フォントを準備しています…"], ["Arti: Bahasa Indonesia", "インドネシア語の意味"], ["Pilih lembar", "用紙を選ぶ"], ["Belajar hari ini", "今日の学習"], ["Daftar pelajaran", "レッスン一覧"], ["Lanjutkan membaca", "読み進める"], ["Layar penuh", "全画面"], ["Buka mode baca", "閲覧モードを開く"], ["Baca layar penuh", "全画面で読む"], ["Selanjutnya", "次へ"], ["Mulai dari awal", "最初から始める"], ["Sebelumnya ←", "前へ ←"], ["Putar audio", "音声を再生"], ["Berhenti", "停止"], ["Pilih suara", "音声を選ぶ"], ["Kecepatan", "再生速度"], ["Jumlah soal", "問題数"], ["Waktu tersisa", "残り時間"], ["Mulai", "開始"], ["Coba lagi", "もう一度試す"], ["Lewati", "スキップ"], ["Penjelasan", "解説"], ["Koreksi", "採点"], ["Pengucapan", "発音"], ["Latihan", "練習"], ["Kata", "単語"], ["Kata benda", "名詞"], ["Kata kerja", "動詞"], ["Kata sifat", "形容詞"], ["Partikel", "助詞"], ["Teks bacaan", "読解文"], ["Susunan kalimat", "語順"], ["Hasil", "結果"], ["Pembahasan", "解説"], ["Jawaban", "回答"], ["Benar / Salah", "正解・不正解"], ["Print materi saja per Day", "選んだ日の教材のみ"], ["Print soal saja per Day", "選んだ日の問題のみ"], ["Print materi dan soal per Day", "選んだ日の教材と問題"], ["Print full materi 45 Day", "45日分の教材のみ"], ["Print full soal 45 Day", "45日分の問題のみ"], ["Print full materi dan soal 45 Day", "45日分の教材と問題"], ["Pilih satu hari atau seluruh 45 hari. Materi dan soal disusun ulang khusus untuk kertas.", "1日分または45日分を選べます。教材と問題は印刷用に整形されます。"], ["Cetak seluruh kartu dengan arti, bacaan, romaji, jumlah goresan, dan contoh kalimat.", "意味、読み、ローマ字、画数、例文を含む全カードを印刷します。"], ["Cetak seluruh kartu dengan arti bahasa Indonesia, bacaan, romaji, jumlah goresan.", "インドネシア語の意味、読み、ローマ字、画数を含む全カードを印刷します。"], ["Cetak seluruh kartu dengan arti bahasa Indonesia, bacaan, romaji, jumlah goresan, contoh kalimat, dan contoh kata.", "インドネシア語の意味、読み、ローマ字、画数、例文、単語例を含む全カードを印刷します。"], ["Tambahan · Ringkasan satu halaman per level", "追加・レベルごとに1ページの要約"], ["Orientasi ringkasan", "要約の用紙の向き"], ["Portrait · 13 Dictionary Grid", "縦向き・13 Dictionary Grid"], ["Landscape · 19 Reading Ledger", "横向き・19 Reading Ledger"], ["Menyiapkan huruf dan border…", "文字と枠線を準備しています…"], ["Print Kotoba N5–N1", "N5〜N1の語彙を印刷"], ["Layout 03 · Focus & Stack. Huruf dasar di kiri, dakuten dan gabungan bunyi di kanan. Pilih lembar yang ingin dicetak.", "レイアウト03・Focus & Stack。左に基本の仮名、右に濁音と拗音を配置します。印刷する用紙を選んでください。"], ["Gunakan A4 potret untuk ukuran rancangan asli. Pilih Pas ke halaman bila mengganti ukuran kertas; nonaktifkan header/footer browser. Satu jenis kana per halaman.", "標準はA4縦向きです。用紙サイズを変える場合はページに合わせて拡大縮小し、ブラウザのヘッダーとフッターをオフにしてください。仮名は種類ごとに1ページです。"], ["Pilih seluruh kotoba, satu level, atau cetak dipisah per kelompok. Kata yang terdapat pada beberapa level dicetak sekali dalam mode gabungan. N3–N1 masing-masing memuat 100 kata pilihan awal.", "すべての語彙、レベル別、または分類別に印刷できます。まとめて印刷すると、複数のレベルにある語彙は1回だけ掲載されます。N3〜N1は各レベルの初回選定100語です。"], ["Review terpadu", "総復習"], ["Latihan & absensi belajar · Day 1–45", "練習と出席記録・1〜45日目"], ["Day 1–45 · 40 soal pilihan ganda per hari · nilai otomatis", "1〜45日目・毎日40問の選択問題・自動採点"], ["Selesaikan dan kirim 40 soal untuk mencatat kehadiran hari ini.", "全40問に答えて提出すると、本日の出席が記録されます。"], ["Baca materi Day hari ini sebelum mengerjakan latihan.", "練習を始める前に今日の教材を読みましょう。"], ["Mulai dari Dasar Jepang. Ini pilihan review; Day 1 tetap bisa langsung dipelajari.", "日本語の基礎を復習するか、1日目から直接始められます。"], ["Pilih satu dari empat jawaban pada setiap soal. Hadir setelah 40 jawaban dikirim; tuntas jika nilai ≥80% (target pribadi). Absensi mengikuti tanggal perangkat saat pengiriman.", "各問で四つの選択肢から答えを一つ選びます。全40問を提出すると出席が記録されます。達成目標は80%以上で、出席日は提出時の端末の日付に従います。"], ["Kenali kanji, pahami katanya.", "漢字と単語を覚えましょう。"], ["Temukan cerita berikutnya. Baca dengan furigana, buka terjemahan saat perlu, dan dengarkan suara Jepangnya.", "物語を選びましょう。ふりがなを使って読み、必要に応じて訳を開き、日本語の音声を聞けます。"], ["Coba baca dulu, lalu gunakan furigana atau terjemahan saat diperlukan.", "まず読んでみて、必要に応じてふりがなや訳を使いましょう。"], ["Furigana target disembunyikan pada soal cara baca.", "読み方を問う問題では、出題対象の漢字のふりがなを非表示にします。"], ["Furigana", "ふりがな"], ["Tampilkan furigana", "ふりがなを表示"], ["Sembunyikan furigana", "ふりがなを非表示"], ["Aktif", "オン"], ["Nonaktif", "オフ"], ["Listening", "聴解"]]);
+  const topics = {"byDay": ["N5からN4へ", "動詞", "依頼とルール", "過去と経験", "形容詞と比較", "存在・位置・数量", "希望・意向・計画", "能力と趣味", "理由と行動の順序", "1〜9日目の総復習", "普通形・意見・引用", "義務・禁止・不要", "授受表現と手助け", "助言・説明・推量", "進行・状態・変化", "試行・準備・完了", "条件のと・たら・ばと逆接のても", "様子・伝聞・予定", "修飾節・名詞化・同時進行", "11〜19日目の総復習", "意向・決定・取り決め", "目的・用途・道具", "習慣と能力の変化", "受身形と視点", "使役と許可", "開始・終了・過剰・難易度", "とき・間と動作の段階", "文の中の疑問", "丁寧な依頼と接客表現", "21〜29日目の総復習", "結果の状態と準備", "移動と変化のていく・てくる", "複数の理由と逆の結果", "条件表現のと・ば・たら・なら", "範囲・数量・比較", "依頼・希望・援助", "文脈から推量と根拠を読み取る", "お知らせと予定表の読解", "作業指示・順序・安全", "意味と文のつながりの復習", "可能・受身・使役の復習", "漢字の読みと語彙の強化", "語順と修飾節", "メッセージの読解・指示語・結論", "45日間の総復習"], "byTitle": {"N5 ke N4": "N5からN4へ", "Kata Kerja": "動詞", "Permintaan dan Aturan": "依頼とルール", "Lampau dan Pengalaman": "過去と経験", "Kata sifat dan perbandingan": "形容詞と比較", "Keberadaan, posisi, dan jumlah": "存在・位置・数量", "Keinginan, niat, dan rencana": "希望・意向・計画", "Kemampuan dan hobi": "能力と趣味", "Alasan dan urutan kegiatan": "理由と行動の順序", "Review terpadu Day 1–9": "1〜9日目の総復習", "Bentuk biasa, pendapat, dan kutipan": "普通形・意見・引用", "Kewajiban, larangan, dan tidak perlu": "義務・禁止・不要", "Memberi, menerima, dan bantuan": "授受表現と手助け", "Saran, penjelasan, dan dugaan": "助言・説明・推量", "Sedang berlangsung, keadaan, dan perubahan": "進行・状態・変化", "Mencoba, persiapan, dan penyelesaian": "試行・準備・完了", "Syarat と・たら・ば dan konsesi ても": "条件のと・たら・ばと逆接のても", "Tampaknya, kabar, dan rencana yang diharapkan": "様子・伝聞・予定", "Klausa penjelas, nominalisasi, dan kegiatan bersamaan": "修飾節・名詞化・同時進行", "Review terpadu Day 11–19": "11〜19日目の総復習", "Niat, keputusan, dan ketetapan": "意向・決定・取り決め", "Tujuan, manfaat, dan pemakaian alat": "目的・用途・道具", "Kebiasaan dan perubahan kemampuan": "習慣と能力の変化", "Bentuk pasif dan sudut pandang": "受身形と視点", "Menyuruh, membiarkan, dan meminta izin": "使役と許可", "Mulai, selesai, berlebihan, dan kemudahan": "開始・終了・過剰・難易度", "Waktu とき・間 dan tahap kegiatan": "とき・間と動作の段階", "Pertanyaan di dalam kalimat": "文の中の疑問", "Permintaan sopan dan bahasa layanan": "丁寧な依頼と接客表現", "Review terpadu Day 21–29": "21〜29日目の総復習", "Keadaan hasil dan persiapan": "結果の状態と準備", "Pergerakan dan perubahan ていく・てくる": "移動と変化のていく・てくる", "Alasan majemuk dan hasil yang berlawanan": "複数の理由と逆の結果", "Memilih syarat と・ば・たら・なら": "条件表現のと・ば・たら・なら", "Batas, jumlah, dan perbandingan": "範囲・数量・比較", "Permintaan, harapan, dan bantuan": "依頼・希望・援助", "Dugaan dan bukti dalam konteks": "文脈から推量と根拠を読み取る", "Membaca pengumuman dan jadwal": "お知らせと予定表の読解", "Instruksi kerja, urutan, dan keselamatan": "作業指示・順序・安全", "Review makna dan hubungan antarkalimat": "意味と文のつながりの復習", "Review potensial, pasif, dan kausatif": "可能・受身・使役の復習", "Penguatan bacaan kanji dan kosakata": "漢字の読みと語彙の強化", "Susunan kalimat dan klausa penjelas": "語順と修飾節", "Bacaan pesan, rujukan, dan kesimpulan": "メッセージの読解・指示語・結論", "Review akhir 45 hari": "45日間の総復習"}};
+  const preference = 'tadicoba-ui-language-v1';
+  let language = 'id';
+  try { if (localStorage.getItem(preference) === 'ja') language = 'ja'; } catch {}
+  const changedText = new WeakMap();
+  const changedAttributes = new WeakMap();
+  const switches = [];
+  const ignored = 'script,style,textarea,[contenteditable],[translate="no"],#focus-title,[data-ui-language],[data-td-message],.td-reading-switch,[data-td-ruby-toggle],[data-focus=ruby],[data-fl-ruby],[data-ad=furigana],ruby';
+
+  const indonesian = new Map([["Dashboard", "Beranda"], ["Studio fokus", "Ruang fokus"], ["Roadmap tuntas", "Rencana belajar yang selesai"], ["Plan your day. Track your growth.", "Rencanakan harimu. Pantau perkembanganmu."], ["Kotoba", "Kosakata"], ["Flashcard", "Kartu belajar"], ["Target Review Hari Ini", "Target Ulang Belajar Hari Ini"], ["Mulai review", "Mulai ulang belajar"], ["Review tambahan", "Ulang belajar tambahan"], ["Perlu remedial", "Perlu latihan ulang"], ["Review terpadu", "Tinjauan terpadu"], ["Latihan & absensi belajar · Day 1–45", "Latihan dan kehadiran belajar · Hari 1–45"], ["Day 1–45 · 40 soal pilihan ganda per hari · nilai otomatis", "Hari 1–45 · 40 soal pilihan ganda per hari · nilai otomatis"], ["Baca materi Day hari ini sebelum mengerjakan latihan.", "Baca materi hari ini sebelum mengerjakan latihan."], ["Mulai dari Dasar Jepang. Ini pilihan review; Day 1 tetap bisa langsung dipelajari.", "Mulai dari Dasar Jepang untuk mengulang, atau langsung buka Hari 1."], ["Pilih satu dari empat jawaban pada setiap soal. Hadir setelah 40 jawaban dikirim; tuntas jika nilai ≥80% (target pribadi). Absensi mengikuti tanggal perangkat saat pengiriman.", "Pilih satu dari empat jawaban pada tiap soal. Kehadiran dicatat setelah 40 jawaban dikirim. Target kelulusan pribadi adalah 80%. Tanggal mengikuti perangkat saat pengiriman."], ["Temukan cerita berikutnya. Baca dengan furigana, buka terjemahan saat perlu, dan dengarkan suara Jepangnya.", "Pilih cerita. Baca dengan panduan baca, buka terjemahan jika perlu, dan dengarkan audio Jepang."], ["Coba baca dulu, lalu gunakan furigana atau terjemahan saat diperlukan.", "Coba baca dulu, lalu gunakan panduan baca atau terjemahan saat diperlukan."], ["Furigana target disembunyikan pada soal cara baca.", "Panduan baca untuk kanji yang ditanyakan disembunyikan pada soal bacaan."], ["Furigana", "Panduan baca"], ["Tampilkan furigana", "Tampilkan panduan baca"], ["Sembunyikan furigana", "Sembunyikan panduan baca"], ["Verbs", "Kata kerja"], ["Latihan speaking", "Latihan berbicara"], ["Listening", "Menyimak"]]);
+  function localizeIndonesian(text) {
+    const exact = indonesian.get(text);
+    if (exact) return exact;
+    if (/^(?:Day|Hari ke) \d/.test(text)) {
+      return text.replace(/^Day (\d+)/,'Hari ke $1').replace(/\bDay (?=\d)/g,'Hari ').replace('Review terpadu','Tinjauan terpadu');
+    }
+    if (/^Riwayat Day \d+$/.test(text)) return text.replace('Day','Hari');
+    if (/^Review \d+ soal$/.test(text)) return text.replace('Review','Ulangi');
+    return text;
+  }
+  function translate(text) {
+    const exact = labels.get(text) || topics.byTitle[text];
+    if (exact) return exact;
+    let match;
+    if ((match = text.match(/^(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu), (\d+) (\p{L}+) (\d{4})$/iu))) {
+      const month = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'].indexOf(match[2].toLowerCase())+1;
+      if (month) return match[3]+'年'+month+'月'+match[1]+'日';
+    }
+    if ((match = text.match(/^Waktu perangkat · (.+)$/))) return '端末の時刻・'+match[1];
+    if ((match = text.match(/^(\d+) latihan dikirim hari ini\.$/))) return '本日は'+match[1]+'件の練習が提出されました。';
+    if ((match = text.match(/^Hari ke (\d+) · Bagian (\d+)$/))) return match[1]+'日目・セクション '+match[2];
+    if ((match = text.match(/^Hari ke (\d+) · Soal (\d+) · (.*)$/))) return tdMessages.format('quizItem',{day:match[1],question:match[2],category:match[3]},'ja');
+    if ((match = text.match(/^(?:Hari ke |Day )(\d+)\s*(?:[·–-]\s*)?(.*)$/i))) {
+      const title = match[2];
+      if (!title) return match[1] + '日目';
+      if (topics.byTitle[title] || /^Review terpadu harian [0-9]+[–-][0-9]+$/.test(title)) {
+        return match[1] + '日目・' + topics.byDay[match[1] - 1];
+      }
+    }
+    if ((match = text.match(/^Bagian (\d+) dari (\d+)$/))) return 'セクション '+match[1]+' / '+match[2];
+    if ((match = text.match(/^Riwayat Day (\d+)$/))) return match[1]+'日目の履歴';
+    if ((match = text.match(/^Review (\d+) soal$/))) return match[1]+'問を復習する';
+    if ((match = text.match(/^(\d+) selesai hari ini · (\d+) soal perlu diulang$/))) return '本日 '+match[1]+'問完了・要復習 '+match[2]+'問';
+    if ((match = text.match(/^Review selesai · (.*) benar$/))) return '復習完了・正解 '+match[1];
+    if ((match = text.match(/^Bacaan untuk nomor (.+)$/))) return tdMessages.format('readingRange',{range:match[1]},'ja');
+    if ((match = text.match(/^(\d+\s*\/\s*\d+) terjawab$/))) return match[1]+' 回答済み';
+    if ((match = text.match(/^(\d+) sudah dipelajari$/))) return match[1]+'件学習済み';
+    if ((match = text.match(/^(\d+) dari (\d+) modul selesai$/))) return match[1]+' / '+match[2]+' レッスン完了';
+    if ((match = text.match(/^(\d+) goresan$/))) return match[1]+'画';
+    if ((match = text.match(/^(\d+) menit$/))) return match[1]+'分';
+    if ((match = text.match(/^(\d+) aktivitas$/))) return match[1]+'件の活動';
+    if ((match = text.match(/^((?:\/\s*)?\d+) selesai$/))) return match[1]+' 完了';
+    if ((match = text.match(/^(\d+) tersisa$/))) return '残り '+match[1]+'件';
+    if ((match = text.match(/^(\d+%) dari rencana$/))) return '目標の'+match[1];
+    if ((match = text.match(/^Jawaban sebelumnya:\s*(.*)$/))) return '前回の回答：'+match[1];
+    if ((match = text.match(/^Jawabanmu:\s*(.*)$/))) return 'あなたの回答：'+match[1];
+    if ((match = text.match(/^Kunci:\s*(.*)$/))) return '正解：'+match[1];
+    if ((match = text.match(/^(.+?) · (Soal baru|Pengulangan) · Hadir · (.*)$/))) {
+      return match[1]+'・'+labels.get(match[2])+'・出席・'+match[3].replace(/Perlu remedial|Tuntas/g,word=>labels.get(word)).replace(/(\d+) perlu koreksi/,'$1問の確認が必要');
+    }
+    if ((match = text.match(/^((?:Kanji|Kotoba)) (N[1-5])$/))) return labels.get(match[1])+' '+match[2];
+    if ((match = text.match(/^(\d+) kanji$/))) return '漢字 '+match[1]+'字';
+    if ((match = text.match(/^Detail kanji (.+)$/))) return '漢字「'+match[1]+'」の詳細';
+    if ((match = text.match(/^Print Kanji (N[1-5])$/))) return match[1]+'の漢字を印刷';
+    if ((match = text.match(/^Full (N[1-5]) — (semua kartu|pisah per pengelompokan)$/))) {
+      return match[1]+(match[2]==='semua kartu'?'・全カード':'・分類別');
+    }
+    if ((match = text.match(/^(.+) · (\d+) halaman$/))) {
+      const title = match[1].replace('Hiragana','ひらがな').replace('Katakana','カタカナ');
+      return title+'・全'+match[2]+'ページ';
+    }
+    if ((match = text.match(/^Jepang Day ([0-9–]+) — (Materi dan Soal|Materi|Soal)$/))) {
+      return '日本語 '+match[1]+'日目 — '+translate(match[2]);
+    }
+    if ((match = text.match(/^(\d+) hari(?: · (\d+) soal pilihan ganda · tanpa kunci jawaban)? · bahan belajar N5–N4$/))) {
+      return match[1]+'日間'+(match[2]?'・選択問題 '+match[2]+'問（解答なし）':'')+'・N5〜N4学習教材';
+    }
+    if ((match = text.match(/^Day (\d+) · 40 soal · Pilih satu jawaban pada setiap nomor\.$/))) {
+      return match[1]+'日目・全40問・各問で答えを一つ選んでください。';
+    }
+    if ((match = text.match(/^Nama: (.+?)\s+Tanggal: (.+)$/))) return '名前：'+match[1]+'　日付：'+match[2];
+    if ((match = text.match(/^(.+) - Tadicoba$/))) return translate(match[1])+' - Tadicoba';
+    if ((match = text.match(/^(\d+) · (.+)$/)) && labels.has(match[2])) return match[1]+'・'+labels.get(match[2]);
+    return text;
+  }
+
+  function preserveSpacing(original) {
+    return original.replace(/\S(?:[\s\S]*\S)?/, text => { const normalized=text.replace(/\s+/g,' '); const localized=(language === 'ja' ? translate : localizeIndonesian)(normalized); return localized===normalized ? text : localized; });
+  }
+
+  function localizeText(node) {
+    if (!node.parentElement || node.parentElement.closest(ignored)) return;
+    const previous = changedText.get(node);
+    const original = previous?.translated === node.data ? previous.original : node.data;
+    const next = preserveSpacing(original);
+    if (next !== original) {
+      const option = node.parentElement.closest('option:not([value])');
+      if (option) option.value = option.text;
+      changedText.set(node, {original,translated:next});
+    } else changedText.delete(node);
+    if (next !== node.data) node.data = next;
+  }
+
+  const attributes = ['aria-label','title','placeholder','alt'];
+  function localizeElement(element) {
+    if (element.closest(ignored)) return;
+    for (const attribute of attributes) {
+      if (!element.hasAttribute(attribute)) continue;
+      const current = element.getAttribute(attribute);
+      const entries = changedAttributes.get(element) || {};
+      const previous = entries[attribute];
+      const original = previous?.translated === current ? previous.original : current;
+      const next = language === 'ja' ? translate(original) : localizeIndonesian(original);
+      if (next !== original) {
+        entries[attribute] = {original,translated:next};
+        changedAttributes.set(element, entries);
+      } else delete entries[attribute];
+      if (current !== next) element.setAttribute(attribute,next);
+    }
+  }
+
+  function scan(root) {
+    if (root.nodeType === Node.TEXT_NODE) { localizeText(root); return; }
+    if (root.nodeType === Node.ELEMENT_NODE) localizeElement(root);
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(localizeElement);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) localizeText(walker.currentNode);
+  }
+
+  const shadow = document.querySelector('#adventurepage.nao-adventure')?.shadowRoot;
+  const roots = [document.body, shadow].filter(Boolean);
+  const pending = new Set();
+  let frame = 0;
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') pending.add(record.target);
+      else if (record.type === 'characterData') pending.add(record.target);
+      else for (const node of record.addedNodes) pending.add(node);
+    }
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      for (const node of pending) if (node.isConnected) scan(node);
+      pending.clear();
+    });
+  });
+  const t = text => language === 'ja' ? translate(text) : localizeIndonesian(text);
+  function localizePrint(doc) {
+    doc.documentElement.lang = language;
+    doc.title = t(doc.title);
+    scan(doc.body);
+  }
+  window.tadicobaUI = {t, localizePrint, isLocalized:node=>changedText.has(node), get language(){return language;}};
+
+  function applyLanguage() {
+    observer.disconnect();
+    document.documentElement.lang = language;
+    for (const button of switches) if (button.isConnected) paintSwitch(button);
+    roots.forEach(scan);
+    for (const root of roots) observer.observe(root, {
+      subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes
+    });
+    document.dispatchEvent(new Event('tadicoba:ui-language'));
+  }
+
+  function mountSwitch(host) {
+    if (!host || host.querySelector(':scope > [data-ui-language]')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'td-ui-language';
+    button.dataset.uiLanguage = '';
+    button.setAttribute('role','switch');
+    button.setAttribute('aria-label','Bahasa antarmuka / 表示言語');
+    button.innerHTML = '<span class="td-language-label"></span>';
+    button.onclick = () => {
+      language = language === 'id' ? 'ja' : 'id';
+      try { localStorage.setItem(preference, language); } catch {}
+      applyLanguage();
+    };
+    host.append(button);
+    switches.push(button);
+    paintSwitch(button);
+  }
+  function paintSwitch(button) {
+    button.setAttribute('aria-checked', String(language === 'ja'));
+    button.setAttribute('aria-label',language==='ja'?'表示言語：日本語。インドネシア語に切り替える':'Bahasa tampilan: Indonesia. Ganti ke bahasa Jepang');
+    button.firstElementChild.lang = language;
+    button.firstElementChild.textContent = language==='ja'?'日本語 ▾':'Indonesia ▾';
+  }
+  const switchHosts = [
+    '#td-language-picker .tdl-actions', '#compass-v2 .td-topbar-end',
+    '#td-english .tde-header', '#td-focus-reader .fl-top-nav',
+    '#td-study-review header', '.td-immersive .im-toolbar'
+  ].join(',');
+  function mountSwitches() {document.querySelectorAll(switchHosts).forEach(mountSwitch)}
+  mountSwitches();
+  new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes].some(node =>
+      node.nodeType === 1 && (node.matches(switchHosts) || node.querySelector(switchHosts))
+    ))) mountSwitches();
+  }).observe(document.body,{childList:true,subtree:true});
+  applyLanguage();
+})();
+
+</script>
+<style id="td-release-responsive">
+/* Keep the language switch reachable in the navigation and full-screen readers. */
+.td-ui-language{min-height:44px;flex:none}
+@media(max-width:960px){
+  #compass-v2 .td-topbar-end .td-ui-language{margin-left:auto}
+  #compass-v2 .td-topbar-end{flex-wrap:wrap;gap:6px}
+  #compass-v2 .kt-group .kt-group-cards,
+  #compass-v2 .kt-group .kt-active,
+  #compass-v2 .kt-group .kt-active .kt-panel{min-width:0;max-width:100%}
+  #compass-v2 .kt-group .kt-active{overflow:visible!important}
+  #compass-v2 .kt-group .kt-active .kanji-card-footer{
+    box-sizing:border-box;min-width:0;width:100%;height:auto;max-height:none;
+    padding-bottom:max(14px,env(safe-area-inset-bottom));overflow:visible;
+  }
+  #compass-v2 .kt-group .kt-active .kanji-card-footer>*{min-width:0;max-width:100%}
+  #compass-v2 .kt-group .kt-active .kanji-card-footer select{width:100%;max-width:100%}
+  #td-english>.tdl-wrap{display:block}
+  #td-english .tde-header:has(.td-ui-language){flex-wrap:wrap;gap:8px}
+  #td-english .tde-tabs{
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));
+    gap:6px;position:static;overflow:visible!important;max-height:none;
+    padding:10px 0;margin:0 0 16px;border:0;
+  }
+  #td-english .tde-tabs button{
+    min-width:0;min-height:44px;white-space:normal!important;line-height:1.25
+  }
+  #td-english .tde-tabs>.tde-level-select{grid-column:1/-1}
+}
+#td-focus-reader .fl-top-nav .td-ui-language{min-height:44px}
+@media(max-width:760px){
+  #td-focus-reader .fl-top-nav .td-ui-language{font-size:11px;padding-inline:4px}
+  #td-focus-reader .fl-top-nav{display:flex;flex-wrap:wrap}
+  #td-focus-reader .fl-top-nav .td-ui-language{order:1}
+  #td-study-review header,.td-immersive .im-toolbar{flex-wrap:wrap}
+}
+@media print{.td-ui-language{display:none!important}}
+
+</style>
+<style>
+.td-reading-switch{min-height:44px;padding:7px 12px;border-radius:999px;border:1px solid #a187c6;background:#faf5ff;color:#3d2560;font:600 12px/1.25 system-ui;cursor:pointer}
+.td-reading-switch[aria-checked=true]{background:#644499;color:#fff}
+.td-reading-switch:focus-visible{outline:2px solid #9a6ed2;outline-offset:3px}
+#td-reading-switch-floating{position:fixed;right:150px;bottom:22px;z-index:92;box-shadow:0 4px 16px #2212353b}
+html:not([data-td-course=jp]) #td-reading-switch-floating,
+html:has(dialog[open],.ad-immersive) #td-reading-switch-floating{display:none}
+#compass-v2 .td-ruby-toolbar:has(.td-ruby-note) [data-td-ruby-toggle],
+#compass-v2 .td-ruby-toolbar:not(:has(.td-ruby-note)),
+#td-focus-reader [data-focus=ruby],
+#td-focus-reader [data-fl-ruby]{display:none!important}
+#td-focus-reader .fl-panel-foot{grid-template-columns:1fr}
+#td-focus-reader .fl-footer-actions .td-reading-switch{min-width:0;white-space:normal}
+@media(max-width:960px){
+  #td-reading-switch-floating{right:114px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.td-reading-switch{display:none!important}}
+</style>
+<script>
+(() => {
+  const furigana = window.tadicobaFurigana;
+  if (!furigana) return;
+
+  function makeSwitch() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'td-reading-switch';
+    button.setAttribute('role', 'switch');
+    button.onclick = () => furigana.set(!furigana.on);
+    return button;
+  }
+
+  const floating = makeSwitch();
+  floating.id = 'td-reading-switch-floating';
+  document.body.append(floating);
+  const buttons = [floating];
+  const hosts = [
+    ['#td-focus-reader .fl-footer-actions','[data-focus="ruby"]'],
+    ['#td-study-review header',null],
+    ['.td-immersive[data-kind=jp] .im-toolbar',null]
+  ];
+  function paint() {
+    const japanese = document.documentElement.lang === 'ja';
+    const name = japanese ? 'ふりがな' : 'Furigana';
+    for (const button of buttons) {
+      button.setAttribute('aria-checked', String(furigana.on));
+      button.setAttribute('aria-label', name);
+      button.textContent = name + ' · ' +
+        (japanese ? (furigana.on ? 'オン' : 'オフ') : (furigana.on ? 'Aktif' : 'Nonaktif'));
+    }
+  }
+  function mount() {
+    for (const [selector, legacy] of hosts) {
+      const host = document.querySelector(selector);
+      if (!host || host.querySelector('.td-reading-switch')) continue;
+      if (legacy) host.querySelector(legacy)?.setAttribute('hidden','');
+      const button = makeSwitch();
+      if (legacy) host.insertBefore(button,host.querySelector('[data-focus="quiz"]'));
+      else host.append(button);
+      buttons.push(button);
+    }
+    paint();
+  }
+  let scheduled = false;
+  new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (hosts.some(([s]) => {
+        const host = document.querySelector(s);
+        return host && !host.querySelector('.td-reading-switch');
+      })) mount();
+    });
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-kind']});
+  document.addEventListener('tadicoba:ui-language',paint);
+  document.addEventListener('tadicoba:furigana',paint);
+  mount();
+})();
+</script>
+<style>#flash-pocket{--paper:#fbfaff;--card:#fff;--ink:#28223b;--muted:#655e79;--line:#d6d0e1;--accent:#7055b7;--soft:#efeafa;--right:#25653c;--right-bg:#e4f5e9;--wrong:#a13c4f;--wrong-bg:#fff0f1;box-sizing:border-box;position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border:0;padding:0;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden}
+html[data-tadicoba-theme=dark] #flash-pocket{--paper:#181826;--card:#252538;--ink:#f5f0ff;--muted:#c2bbd0;--line:#47465c;--accent:#c3a7ff;--soft:#39304b;--right:#a3e8a3;--right-bg:#243d31;--wrong:#ffb1bb;--wrong-bg:#412831}
+body:has(#flash-pocket[open]){overflow:hidden}
+#flash-pocket *{box-sizing:border-box}
+#flash-pocket button{font:inherit;cursor:pointer}
+#flash-pocket button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#flash-pocket .fp-shell{margin:auto;max-width:680px;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#flash-pocket .fp-top{display:flex;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+#flash-pocket .fp-top button,#flash-pocket [data-fp=skip]{border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--muted);min-width:44px;min-height:44px}
+#flash-pocket .fp-top button{font-size:24px}
+#flash-pocket .fp-progress{min-width:0;flex:1}
+#flash-pocket .fp-progress>div{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.8rem}
+#flash-pocket progress{display:block;margin-top:6px;width:100%;height:9px;border:0;border-radius:12px;background:var(--line);overflow:hidden;accent-color:var(--accent)}
+#flash-pocket progress::-webkit-progress-bar{background:var(--line)}
+#flash-pocket progress::-webkit-progress-value{background:linear-gradient(90deg,#6cdccf,#9583ee);border-radius:12px}
+#flash-pocket .fp-combo{background:var(--soft);color:var(--accent);font-size:.82rem;font-weight:700;border-radius:12px;padding:9px}
+#flash-pocket .fp-body{overflow:auto;overscroll-behavior:contain;padding:clamp(8px,3vh,26px) clamp(16px,5vw,32px);position:relative}
+#flash-pocket h2{font-size:clamp(1.36rem,5.5vw,2rem);margin:0;line-height:1.23;color:var(--ink)}
+#flash-pocket .fp-scene{display:flex;align-items:center;gap:14px;margin:16px 0}
+#flash-pocket .fp-nao{width:clamp(65px,20vw,100px);aspect-ratio:.52;max-height:22dvh;flex:none;background-image:var(--fp-actor);background-repeat:no-repeat;background-size:500% 100%;background-position:0 bottom}
+#flash-pocket .fp-bubble{position:relative;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:14px 16px;min-width:0;max-width:100%}
+#flash-pocket .fp-bubble:before{content:'';position:absolute;left:-7px;top:55%;width:10px;height:10px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+#flash-pocket .fp-bubble small{display:block;color:var(--muted);margin-bottom:5px}
+#flash-pocket .fp-bubble strong{font-size:clamp(1.35rem,5.6vw,2rem);line-height:1.4;overflow-wrap:anywhere}
+#flash-pocket .fp-answer{padding:13px 4px;border-block:1px dashed var(--line);color:var(--muted);font-size:.95rem}
+#flash-pocket .fp-answer[data-filled=true]{color:var(--ink);font-weight:650}
+#flash-pocket .fp-bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+#flash-pocket .fp-bank button{min-height:54px;display:flex;align-items:center;gap:7px;text-align:left;padding:9px;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);background:var(--card);color:var(--ink);font-size:.94rem;line-height:1.4;overflow-wrap:anywhere}
+#flash-pocket .fp-bank small{font-size:.7rem;color:var(--muted);align-self:flex-start;font-weight:bold}
+#flash-pocket .fp-bank [aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:0 3px 0 var(--accent)}
+#flash-pocket .fp-bank .fp-right{color:var(--right);border-color:var(--right);background:var(--right-bg);box-shadow:0 3px 0 var(--right)}
+#flash-pocket .fp-bank .fp-wrong{color:var(--wrong);border-color:var(--wrong);background:var(--wrong-bg);box-shadow:0 3px 0 var(--wrong)}
+#flash-pocket .fp-foot{border-top:1px solid var(--line);background:var(--card);padding:12px 16px calc(14px + env(safe-area-inset-bottom));max-height:46dvh;overflow:auto}
+#flash-pocket .fp-actions{display:grid;grid-template-columns:auto 1fr;gap:12px}
+#flash-pocket [data-fp=skip]{padding:0 16px}
+#flash-pocket .fp-primary{border:0;border-radius:14px;width:100%;background:#a9db79;color:#193413;font-weight:750;min-height:46px;padding:10px 12px;box-shadow:0 3px 0 #6e9f40}
+#flash-pocket .fp-primary:disabled{background:var(--line);color:var(--muted);box-shadow:none}
+#flash-pocket .fp-feedback{display:grid;gap:3px;margin-bottom:10px;color:var(--right)}
+#flash-pocket .fp-feedback span{font-size:.9rem;color:var(--ink);overflow-wrap:anywhere}
+#flash-pocket .fp-bad{color:var(--wrong)}
+#flash-pocket .fp-pop strong{animation:fp-pop .38s ease-out;transform-origin:left}
+#flash-pocket .fp-award{pointer-events:none;position:absolute;z-index:2;top:14%;left:50%;transform:translateX(-50%);display:grid;text-align:center;gap:3px;min-width:184px;padding:14px 20px;background:#34224f;color:white;border:2px solid #b899ec;border-radius:18px;box-shadow:0 8px 28px #15102142;animation:fp-arrive .48s ease-out}
+#flash-pocket .fp-award b{font-size:1.6rem;color:#eed592}
+#flash-pocket .fp-award-5{background:#304635;border-color:#a4dfa9}
+#flash-pocket .fp-award-10{background:#51351c;border-color:#ffd47b}
+#flash-pocket .fp-award-10 b{animation:fp-star 1.1s ease-out}
+#flash-pocket .fp-result{text-align:center;margin:10vh auto 0}
+#flash-pocket .fp-result>b{font-size:4rem;color:var(--accent)}
+#flash-pocket .fp-result p{display:flex;justify-content:space-between;gap:12px;max-width:300px;margin:14px auto;border-bottom:1px solid var(--line);padding:6px}
+@keyframes fp-pop{50%{transform:scale(1.06)}}
+@keyframes fp-arrive{from{opacity:0;transform:translate(-50%,8px) scale(.86)}}
+@keyframes fp-star{from{transform:rotate(-75deg) scale(.5)}}
+@media(prefers-reduced-motion:reduce){#flash-pocket *,#flash-pocket *::before{animation:none!important;transition:none!important}}
+@media(min-width:961px){.fp-resume{display:none!important}}
+.fp-resume[hidden]{display:none!important}
+@media(max-height:480px){#flash-pocket .fp-scene{margin:8px 0}#flash-pocket .fp-nao{width:42px}#flash-pocket .fp-top,#flash-pocket .fp-foot{padding-block:7px}#flash-pocket .fp-result{margin-top:0}}
+@media(max-width:960px){
+  #flashpage:has(.fp-resume:not([hidden])) #flashstage,
+  #flashpage:has(.fp-resume:not([hidden])) #flashstage~.bartrack,
+  #flashpage:has(.fp-resume:not([hidden])) .editor-actions:has(#flashprev){display:none}
+}
+#flash-pocket .fp-nao{width:min(clamp(65px,20vw,100px),11.44dvh);max-height:none}
+</style><style id="td-mobile-header-fix">
+@media (max-width: 960px) {
+  #compass-v2 .td-topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding-block: 8px 10px;
+  }
+  #compass-v2 .td-topbar-start { gap: 10px; }
+  #compass-v2 #td-menu-open { width: 44px; height: 44px; flex: none; }
+  #compass-v2 .td-topbar-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+  }
+  #compass-v2 .td-topbar-end .live-header-tools {
+    width: auto;
+    margin: 0;
+    min-width: 0;
+  }
+  #compass-v2 .td-topbar-end #live-clock {
+    white-space: nowrap;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+  }
+  #compass-v2 .td-topbar-end .td-theme-label { border: 0; padding: 0; min-width: 0; }
+  #compass-v2 .td-topbar-end .td-theme-label svg { display: none; }
+  #compass-v2 .td-topbar-end :is(#td-theme, .td-ui-language) {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 44px !important;
+    margin: 0;
+    padding: 4px !important;
+    border: 1px solid var(--td-line) !important;
+    border-radius: 12px;
+    color: var(--td-text) !important;
+    background: var(--td-panel) !important;
+    font-size: 13px !important;
+  }
+  #compass-v2 .td-topbar-end .td-ui-language {
+    justify-content: center;
+    background: var(--td-soft) !important;
+  }
+}
+.td-ui-language > .td-language-label {
+  display: inline !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: inherit !important;
+}
+</style>
 </body>
 <!-- kanji-data license
 MIT License
