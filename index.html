@@ -2611,7 +2611,7 @@ while(storiesPage.firstChild)storyReadingView.append(storiesPage.firstChild);sto
 const storyBack=document.createElement('button');storyBack.type='button';storyBack.className='edit-action story-back';storyBack.id='story-back';storyBack.textContent='← Semua cerita';storyReadingView.prepend(storyBack);
 const storyCatalog=document.createElement('section');storyCatalog.id='story-catalog';storyCatalog.setAttribute('aria-labelledby','story-catalog-title');const storyCardSummaries={"blue-umbrella": "Mimi dan Shiro berbagi payung sambil mencari pemiliknya.", "moon-bread": "Hana membuat roti bulan bersama ibu dan teman-temannya.", "little-seed": "Riku merawat benih dan menunggu munculnya bunga.", "pon-yuki-sunday": "Pon dan Yuki, pasangan kucing, menyiapkan sup di hari hujan.", "school-last-melody": "Piano terdengar dari ruang musik kosong. Siapa yang memainkan?"};
 storyCatalog.innerHTML='<div class="box story-catalog-intro"><div><span class="story-eyebrow">PERPUSTAKAAN TADICOBA</span><h2 id="story-catalog-title">Pilih cerita untuk hari ini.</h2><p>Pilih cerita lepas, petualangan Nao, atau seri remaja Kisah di Tepi Lapangan. Baca seri remaja berurutan dari cerita 1 hingga 3.</p></div><span class="catalog-count">'+storyCollection.length+' cerita<br><small>N5 · N4 · Furigana</small></span></div><div class="story-category-tabs" role="group" aria-label="Kategori cerita"><button type="button" data-story-category-filter="all" aria-pressed="true">Semua</button><button type="button" data-story-category-filter="lepas" aria-pressed="false">Cerita lepas</button><button type="button" data-story-category-filter="serial" aria-pressed="false">Serial Nao</button><button type="button" data-story-category-filter="teen" aria-pressed="false">Remaja</button><button type="button" data-story-category-filter="practice" aria-pressed="false">Latihan N5/N4</button></div><div class="story-catalog-grid">'+storyCollection.map((book,i)=>'<button type="button" class="story-book-card theme-'+book.theme+'" data-story-category="'+(book.category|| (book.chapters?'serial':'lepas'))+'" data-open-story="'+book.id+'" aria-label="Baca '+escapeHTML(book.titleId)+'"><span class="story-book-art">'+jpStoryCover(book)+'<span class="story-book-number">'+(book.chapterQuiz?'LATIHAN MEMBACA':book.category==='teen'?'REMAJA · '+book.seriesOrder+' / 3':book.chapters?'SERIAL · MUSIM '+(book.season||1):'CERITA '+String(i+1).padStart(2,'0'))+'</span><span class="story-book-level" aria-label="Level bacaan">'+Object.keys(book.versions).join(' / ')+'</span></span><span class="story-book-content"><span class="story-book-theme">'+escapeHTML(book.label.replace(/^N[45]\s*·\s*/,''))+'</span><span class="story-book-jp" lang="ja">'+storyRuby(book.title,'N4')+'</span><span class="story-book-title">'+escapeHTML(book.titleId)+'</span><span class="story-book-description">'+escapeHTML(storyCardSummaries[book.id]||book.description)+'</span><span class="story-book-meta">'+book.versions[Object.keys(book.versions)[0]].length+(book.chapters?' bab':' bagian')+' · Furigana · Audio</span><span class="story-book-open">Baca cerita <span aria-hidden="true">→</span></span></span></button>').join('')+'</div><p class="caption catalog-note">Semua cerita ditulis khusus untuk Tadicoba. Pilihan kanji dan suara dapat disesuaikan saat membaca.</p>';storiesPage.prepend(storyCatalog);
-const storyFloat=document.createElement('div');storyFloat.id='story-reader-float';storyFloat.hidden=true;storyFloat.innerHTML='<section id="story-settings-panel" class="story-settings-panel" role="region" aria-labelledby="story-settings-title" hidden><div class="story-settings-head"><div><span class="story-eyebrow">SESUAIKAN BACAAN</span><h3 id="story-settings-title">Pengaturan cerita</h3></div><button type="button" id="story-settings-close" aria-label="Tutup pengaturan">×</button></div><div id="story-floating-controls"></div><p class="caption">Pengaturan furigana berlaku di seluruh menu bahasa Jepang.</p></section><button type="button" id="story-settings-toggle" aria-expanded="false" aria-controls="story-settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-7 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pengaturan baca</span></button>';root.append(storyFloat);
+const storyFloat=document.createElement('div');storyFloat.id='story-reader-float';storyFloat.hidden=true;storyFloat.innerHTML='<section id="story-settings-panel" class="story-settings-panel" role="region" aria-labelledby="story-settings-title" hidden><div class="story-settings-head"><div><span class="story-eyebrow">SESUAIKAN BACAAN</span><h3 id="story-settings-title">Pengaturan cerita</h3></div><button type="button" id="story-settings-close" aria-label="Tutup pengaturan">×</button></div><div id="story-floating-controls"></div><p class="caption">Pengaturan furigana berlaku di seluruh menu bahasa Jepang.</p></section><button type="button" id="story-settings-toggle" aria-label="Pengaturan baca" aria-expanded="false" aria-controls="story-settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-7 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pengaturan baca</span></button>';root.append(storyFloat);
 q('#story-floating-controls').append(q('.story-tools'));
 const levelLabel=q('#story-floating-controls .story-tools>label:first-child');levelLabel.hidden=true;
 const levelSwitch=document.createElement('div');levelSwitch.className='story-level-switch-wrap';levelSwitch.innerHTML='<span class="story-setting-label">Pilihan kanji</span><div class="story-level-switch" role="group" aria-label="Pilihan kanji"><button type="button" data-story-level="N5" aria-pressed="true">N5</button><button type="button" data-story-level="N4" aria-pressed="false">N4</button></div><span class="caption">N4 termasuk kanji N5.</span>';q('#story-floating-controls .story-tools').prepend(levelSwitch);
@@ -13810,6 +13810,110 @@ body:has(#flash-pocket[open]){overflow:hidden}
   min-height: 0;
 }
 </style>
+<style>
+.im-mobile-level,.im-mobile-tools,.im-back-icon { display:none; }
+
+@media (max-width:850px) {
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] {
+    --im-paper:var(--td-bg,#f7f4fc);
+    --im-ink:var(--td-text,#20172e);
+    --im-line:var(--td-line,#d9cce8);
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100dvh;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:var(--im-paper)!important;
+    color:var(--im-ink)!important;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-toolbar {
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr);
+    align-items:center;
+    gap:8px;
+    min-height:0;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 64px 8px 12px!important;
+    border-radius:0!important;
+    background:var(--im-paper)!important;
+    color:var(--im-ink)!important;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-heading { order:0; min-width:0; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-title { display:block; font-size:15px; line-height:1.25; overflow-wrap:anywhere; color:inherit; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-location { display:inline; font-size:12px; color:var(--td-muted); }
+  #compass-v2 .td-immersive[data-kind=jp] .im-mobile-level { display:inline-block; margin-inline-start:7px; padding:0 5px; border:1px solid var(--im-line); border-radius:5px; color:var(--td-primary); font-size:11px; }
+  #compass-v2 .td-immersive[data-kind=jp] :is(.im-support,.im-fullscreen,.im-toolbar>.td-ui-language,.im-toolbar>.td-reading-switch,.im-close-label) { display:none!important; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-back-icon { display:inline; font-size:22px; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-close { width:44px; padding:0; color:inherit; }
+  #compass-v2 .td-immersive[data-kind=jp] #story-reader-float {
+    position:absolute!important;
+    top:calc(8px + env(safe-area-inset-top,0px))!important;
+    bottom:auto!important;
+    right:12px!important;
+    z-index:8;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] #story-settings-toggle {
+    min-height:44px;
+    width:44px;
+    justify-content:center;
+    padding:0;
+    border:1px solid var(--im-line);
+    border-radius:12px;
+    box-shadow:none;
+    background:var(--td-panel)!important;
+    color:var(--td-primary)!important;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] #story-settings-toggle span { display:none; }
+  #compass-v2 .td-immersive[data-kind=jp] #story-settings-panel {
+    position:absolute;
+    inset:50px 0 auto auto!important;
+    width:min(310px,calc(100vw - 24px));
+    max-height:calc(100dvh - 125px);
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-mobile-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-location:empty + .im-mobile-level { display:none; }
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] .im-scroll { overflow:auto; padding:0; scrollbar-gutter:auto; }
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] :is(#story-reading-view,#story-reader,#story-body,.im-stage) {
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] .im-slide {
+    position:relative!important;
+    display:none!important;
+    height:auto!important;
+    padding:16px!important;
+    max-width:620px;
+    margin-inline:auto!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:none!important;
+    gap:14px!important;
+    background:transparent!important;
+  }
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] .im-slide.im-active { display:grid!important; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .jp-story-scene { order:-1; height:auto; max-height:none!important; width:100%; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .jp-story-art { height:auto; border-radius:14px; overflow:hidden; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .jp-story-art img { display:block; width:100%; height:auto!important; max-height:none!important; animation:none!important; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide figcaption { color:var(--td-muted); font-size:13px!important; margin:6px 0 0!important; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .jp-story-copy { overflow:visible; max-height:none; padding:0; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .story-paragraph { display:block; font-size:19px!important; line-height:1.95!important; color:var(--im-ink); }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .story-paragraph-number { display:none; }
+  #compass-v2 .td-immersive[data-kind=jp] .im-navigation {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+    background:var(--im-paper)!important;
+    color:var(--im-ink)!important;
+    border-top:1px solid var(--im-line);
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-next:not(:disabled) { background:var(--td-primary)!important; color:var(--td-on-primary)!important; }
+}
+</style>
 </body>
 <!-- kanji-data license
 MIT License
@@ -14174,7 +14278,7 @@ html[data-td-course="en"],html[data-td-course="en"] body{height:100%;overflow:hi
 </style><script id="immersive-reader-script">(()=>{'use strict';
 const roots=['td-english','compass-v2'].map(id=>document.getElementById(id)),targets=['tde-content','story-reading-view'].map(id=>document.getElementById(id));if(targets.some(x=>!x))return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dialog=document.createElement('dialog');dialog.className='td-immersive im-paged';dialog.setAttribute('aria-label','Mode baca per bagian');
-dialog.innerHTML='<header class="im-toolbar"><button type="button" class="im-close">← Tutup mode baca</button><div class="im-heading"><strong class="im-title"></strong><span class="im-location" aria-live="polite"></span></div><button type="button" class="im-support">Ringkasan & soal</button><button type="button" class="im-fullscreen">⛶ Layar penuh</button></header><div class="im-track" role="progressbar" aria-label="Posisi bagian cerita" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="im-scroll" tabindex="0" aria-label="Bacaan cerita"></div><footer class="im-navigation"><button type="button" class="im-prev">← Sebelumnya</button><span class="im-hint">Geser · scroll · tombol ← →</span><button type="button" class="im-next">Berikutnya →</button></footer>';
+dialog.innerHTML='<header class="im-toolbar"><button type="button" class="im-close" aria-label="Tutup mode baca"><span aria-hidden="true" class="im-back-icon">←</span><span class="im-close-label">← Tutup mode baca</span></button><div class="im-heading"><strong class="im-title"></strong><span class="im-location" aria-live="polite"></span><span class="im-mobile-level"></span></div><button type="button" class="im-support">Ringkasan & soal</button><button type="button" class="im-fullscreen">⛶ Layar penuh</button></header><div class="im-track" role="progressbar" aria-label="Posisi bagian cerita" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><div class="im-scroll" tabindex="0" aria-label="Bacaan cerita"></div><footer class="im-navigation"><button type="button" class="im-prev">← Sebelumnya</button><span class="im-hint">Geser · scroll · tombol ← →</span><button type="button" class="im-next">Berikutnya →</button></footer>';
 const get=s=>dialog.querySelector(s),viewport=get('.im-scroll'),title=get('.im-title'),location=get('.im-location'),track=get('.im-track'),prev=get('.im-prev'),next=get('.im-next'),full=get('.im-fullscreen'),support=get('.im-support');
 let active=null,sections=[],index=0,stage=null,places=[],slidePlaces=[],oldFocus=null,oldOverflow='',ownsFullscreen=false,aux=false,busy=false,token=0,animations=[],decorations=[],pendingTo=null,wheel=0,wheelTime=0,blockedUntil=0,touch=null;
 const entries=roots.map((root,i)=>({kind:i?'jp':'en',root,target:targets[i],key:'',button:null,observer:null}));
@@ -14183,17 +14287,19 @@ function place(node,parent,list){const marker=document.createComment('reader-ret
 function restore(list){for(const {node,marker}of list)if(marker.parentNode)marker.replaceWith(node);}
 function discard(){active?.observer?.takeRecords();}
 function stopMotion(){token++;pendingTo=null;animations.forEach(a=>a.cancel());decorations.forEach(a=>a.cancel());decorations=[];animations=[];busy=false;sections.forEach(s=>s.classList.remove('im-outgoing'));}
-function controls(){if(!active)return;const word=active.kind==='en'||sections[index]?.querySelector('.nao-chapter')?'Bab':'Bagian',label=active.kind==='en'?'Ringkasan & soal':'Audio & kosakata';location.textContent=aux?label:word+' '+(index+1)+' dari '+sections.length;track.setAttribute('aria-valuenow',String(Math.round((index+1)/sections.length*100)));track.querySelector('span').style.width=((index+1)/sections.length*100)+'%';prev.disabled=!aux&&index===0;next.disabled=aux;next.textContent=index===sections.length-1?label+' →':'Berikutnya →';support.textContent=aux?'← Kembali membaca':label;dialog.classList.toggle('im-aux',aux);dialog.classList.toggle('im-reduced',reduced.matches);dialog.classList.toggle('im-no-furigana',active.kind==='jp'&&document.getElementById('story-furigana')?.checked===false);}
+const mobileReader=matchMedia('(max-width:850px)');
+function isMobileJapanese(){return active?.kind==='jp'&&mobileReader.matches;}
+function controls(){if(!active)return;if(active.kind==='jp')get('.im-mobile-level').textContent=document.getElementById('story-level').value;const word=active.kind==='en'||sections[index]?.querySelector('.nao-chapter')?'Bab':'Bagian',label=active.kind==='en'?'Ringkasan & soal':'Audio & kosakata';location.textContent=aux?label:word+' '+(index+1)+' dari '+sections.length;track.setAttribute('aria-valuenow',String(Math.round((index+1)/sections.length*100)));track.querySelector('span').style.width=((index+1)/sections.length*100)+'%';prev.disabled=!aux&&index===0;next.disabled=aux;next.textContent=index===sections.length-1?label+' →':'Berikutnya →';support.textContent=aux?'← Kembali membaca':label;dialog.classList.toggle('im-aux',aux);dialog.classList.toggle('im-reduced',reduced.matches);dialog.classList.toggle('im-no-furigana',active.kind==='jp'&&document.getElementById('story-furigana')?.checked===false);}
 function setAux(value){if(!active)return;stopMotion();aux=value;viewport.scrollTop=0;controls();discard();}
 function reset(){stopMotion();for(const s of sections){s.classList.remove('im-slide','im-active','im-outgoing');s.removeAttribute('aria-hidden');s.inert=false;}restore(slidePlaces);slidePlaces=[];stage?.remove();stage=null;}
 function refresh(force=false){if(!active)return;const data=info(active);if(!data){close();return;}title.textContent=data.title;if(!force&&data.sections.length===sections.length&&data.sections.every((s,i)=>s===sections[i])&&stage?.isConnected){controls();return;}
- const samePracticeStory=!force&&sections[0]?.querySelector('.chapter-quiz')&&data.sections[0]?.querySelector('.chapter-quiz');const nextIndex=samePracticeStory?Math.min(index,data.sections.length-1):0;reset();sections=data.sections;index=nextIndex;aux=false;stage=document.createElement('div');stage.className='im-stage';active.target.classList.add('im-target');(active.kind==='jp'?(active.target.querySelector('#story-body')||active.target):active.target).append(stage);
+ const keepChapter=!force&&active.kind==='jp';const nextIndex=keepChapter?Math.min(index,data.sections.length-1):0;reset();sections=data.sections;index=nextIndex;aux=false;stage=document.createElement('div');stage.className='im-stage';active.target.classList.add('im-target');(active.kind==='jp'?(active.target.querySelector('#story-body')||active.target):active.target).append(stage);
  sections.forEach((s,i)=>{place(s,stage,slidePlaces);s.classList.add('im-slide');s.classList.toggle('im-active',i===index);s.setAttribute('aria-hidden',String(i!==index));s.inert=i!==index;s.querySelectorAll('.story-scene-art,.jp-story-art').forEach(a=>a.classList.add('im-art'));const copy=s.querySelector('.story-chapter-copy,.jp-story-copy');if(copy){copy.setAttribute('tabindex','0');copy.setAttribute('aria-label','Teks bacaan');}});viewport.scrollTop=0;controls();discard();}
 function open(e){if(!info(e))return;if(active===e){refresh(true);return;}if(active)close();active=e;oldFocus=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';e.button.hidden=true;e.root.append(dialog);dialog.dataset.kind=e.kind;place(e.target,viewport,places);if(e.kind==='jp'){const settings=document.getElementById('story-reader-float');if(settings)place(settings,dialog,places);}if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');refresh(true);viewport.focus({preventScroll:true});discard();}
 function close(){if(!active)return;const e=active;reset();e.target.classList.remove('im-target');active=null;sections=[];aux=false;if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');restore(places);places=[];document.body.style.overflow=oldOverflow;if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});ownsFullscreen=false;e.button.hidden=!info(e);const focus=oldFocus?.isConnected&&oldFocus.getClientRects().length?oldFocus:e.button;if(!focus.hidden)focus.focus({preventScroll:true});e.observer?.takeRecords();}
 function go(to){if(!active)return;if(busy){pendingTo=Math.max(0,Math.min(sections.length,to));return;}if(to>=sections.length){setAux(true);return;}to=Math.max(0,to);if(aux)setAux(false);if(to===index){controls();return;}
  decorations.forEach(a=>a.cancel());decorations=[];const outgoing=sections[index],incoming=sections[to],direction=to>index?1:-1,id=++token;busy=true;wheel=0;blockedUntil=performance.now()+3100;outgoing.classList.remove('im-active');outgoing.classList.add('im-outgoing');outgoing.setAttribute('aria-hidden','true');outgoing.inert=true;if(outgoing.contains(document.activeElement))viewport.focus({preventScroll:true});incoming.classList.add('im-active');incoming.setAttribute('aria-hidden','false');incoming.inert=false;incoming.querySelector('.story-chapter-copy,.jp-story-copy')?.scrollTo?.({top:0,behavior:'auto'});index=to;controls();
- const finish=()=>{if(id!==token)return;animations.forEach(a=>a.cancel());animations=[];outgoing.classList.remove('im-outgoing');busy=false;const queued=pendingTo;pendingTo=null;if(queued!==null&&queued!==index)go(queued);};if(reduced.matches||typeof incoming.animate!=='function'){finish();return;}
+ const finish=()=>{if(id!==token)return;animations.forEach(a=>a.cancel());animations=[];outgoing.classList.remove('im-outgoing');busy=false;const queued=pendingTo;pendingTo=null;if(queued!==null&&queued!==index)go(queued);};if(isMobileJapanese()){viewport.scrollTop=0;finish();return;}if(reduced.matches||typeof incoming.animate!=='function'){finish();return;}
  const opts={duration:2300,easing:'cubic-bezier(.25,.55,.2,1)',fill:'both'};
  animations.push(outgoing.animate([{opacity:1,transform:'scale(1)',filter:'blur(0px)',offset:0},{opacity:.82,transform:'scale(1.006)',filter:'blur(.3px)',offset:.28},{opacity:0,transform:'scale(1.018)',filter:'blur(1.4px)',offset:1}],opts));
  animations.push(incoming.animate([{opacity:0,transform:'scale(1.035)',filter:'blur(1.8px)',offset:0},{opacity:.15,transform:'scale(1.025)',filter:'blur(1px)',offset:.2},{opacity:.72,transform:'scale(1.006)',filter:'blur(.2px)',offset:.7},{opacity:1,transform:'scale(1)',filter:'blur(0px)',offset:1}],{...opts,duration:2800,delay:180}));
@@ -14204,10 +14310,14 @@ function go(to){if(!active)return;if(busy){pendingTo=Math.max(0,Math.min(section
 
 function copy(){return sections[index]?.querySelector('.story-chapter-copy,.jp-story-copy');}
 function edge(direction){const c=copy();return !c||c.scrollHeight<=c.clientHeight+2||(direction>0?c.scrollTop+c.clientHeight>=c.scrollHeight-3:c.scrollTop<=2);}
-viewport.addEventListener('wheel',e=>{if(!active||aux||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.target.closest('select,input,textarea'))return;const dir=Math.sign(e.deltaY);if(!dir)return;if(!edge(dir)){const c=copy();if(!c.contains(e.target)){e.preventDefault();c.scrollTop+=e.deltaY;}wheel=0;return;}e.preventDefault();const now=performance.now();if(busy||now<blockedUntil)return;if(now-wheelTime>220||Math.sign(wheel)!==dir)wheel=0;wheelTime=now;wheel+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewport.clientHeight:1);if(Math.abs(wheel)>=90)go(index+dir);},{passive:false});
+viewport.addEventListener('wheel',e=>{if(!active||aux||isMobileJapanese()||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.target.closest('select,input,textarea'))return;const dir=Math.sign(e.deltaY);if(!dir)return;if(!edge(dir)){const c=copy();if(!c.contains(e.target)){e.preventDefault();c.scrollTop+=e.deltaY;}wheel=0;return;}e.preventDefault();const now=performance.now();if(busy||now<blockedUntil)return;if(now-wheelTime>220||Math.sign(wheel)!==dir)wheel=0;wheelTime=now;wheel+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewport.clientHeight:1);if(Math.abs(wheel)>=90)go(index+dir);},{passive:false});
 viewport.addEventListener('touchstart',e=>{if(e.touches.length!==1){touch=null;return;}const t=e.touches[0];touch={x:t.clientX,y:t.clientY,target:e.target};},{passive:true});viewport.addEventListener('touchend',e=>{if(!touch||!e.changedTouches.length||aux)return;const t=e.changedTouches[0],dx=touch.x-t.clientX,dy=touch.y-t.clientY,inside=touch.target.closest('.story-chapter-copy,.jp-story-copy');touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)go(index+Math.sign(dx));else if(!inside&&Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.25)go(index+Math.sign(dy));},{passive:true});
 dialog.addEventListener('keydown',e=>{if(aux||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));}});viewport.addEventListener('click',e=>{const b=e.target.closest('[data-jump-chapter]');if(b){e.preventDefault();e.stopImmediatePropagation();go(+b.dataset.jumpChapter);}},true);
-dialog.addEventListener('change',()=>{if(active?.kind==='jp')controls();});get('.im-close').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});support.onclick=()=>setAux(!aux);prev.onclick=()=>aux?setAux(false):go(index-1);next.onclick=()=>go(index+1);
+dialog.addEventListener('change',()=>{if(active?.kind==='jp')controls();});get('.im-close').onclick=()=>aux&&isMobileJapanese()?setAux(false):close();
+const mobileTools=document.createElement('div');mobileTools.className='im-mobile-tools';
+const mobileSupport=document.createElement('button');mobileSupport.type='button';mobileSupport.className='edit-action';mobileSupport.textContent='Audio & kosakata';
+mobileSupport.onclick=()=>{document.getElementById('story-settings-toggle').click();setAux(!aux);viewport.focus({preventScroll:true});};
+mobileTools.append(mobileSupport);document.getElementById('story-settings-panel').append(mobileTools);dialog.addEventListener('cancel',e=>{e.preventDefault();close();});support.onclick=()=>setAux(!aux);prev.onclick=()=>aux?setAux(false):go(index-1);next.onclick=()=>go(index+1);
 full.hidden=!document.documentElement.requestFullscreen;full.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();ownsFullscreen=false;}else{await document.documentElement.requestFullscreen();ownsFullscreen=true;}}catch{full.textContent='Layar penuh tidak tersedia';}};document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'⛶ Keluar layar penuh':'⛶ Layar penuh';});reduced.addEventListener?.('change',()=>{stopMotion();controls();});
 for(const e of entries){const button=document.createElement('button');button.type='button';button.className='im-reopen';button.hidden=true;button.textContent='⛶ Baca layar penuh';button.onclick=()=>open(e);if(e.kind==='jp')e.target.querySelector('#story-back').after(button);else e.root.append(button);e.button=button;const sync=()=>{const data=info(e),key=data?.key||'';const hideButton=!data||active===e;if(button.hidden!==hideButton)button.hidden=hideButton;if(!data){e.key='';if(active===e)close();return;}if(key!==e.key){e.key=key;open(e);}else if(active===e)refresh();};let pending=false;e.observer=new MutationObserver(()=>{if(!pending){pending=true;queueMicrotask(()=>{pending=false;sync();});}});e.observer.observe(e.target,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});sync();}
 new MutationObserver(()=>{if(!active)return;const c=document.documentElement.dataset.tdCourse;if((active.kind==='en'&&c!=='en')||(active.kind==='jp'&&c!=='jp'))close();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-td-course']});window.tadicobaStoryReader={open:kind=>{const e=entries.find(x=>x.kind===kind);if(e)open(e);},close};
