@@ -13913,6 +13913,51 @@ body:has(#flash-pocket[open]){overflow:hidden}
   }
   #compass-v2 .td-immersive[data-kind=jp] .im-next:not(:disabled) { background:var(--td-primary)!important; color:var(--td-on-primary)!important; }
 }
+
+@media (max-width:850px) {
+  #compass-v2 dialog.td-immersive.im-paged[data-kind=jp][open] {
+    box-sizing:border-box!important;
+    width:100%!important; max-width:none!important;
+    height:100dvh!important; max-height:none!important;
+    padding:0!important; margin:0!important; border:0!important;
+    border-radius:0!important; box-shadow:none!important;
+    grid-template-columns:minmax(0,1fr);
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-toolbar {
+    border:0!important; box-shadow:none!important;
+    min-height:calc(60px + env(safe-area-inset-top,0px));
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-heading {
+    display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-title {
+    flex:0 0 100%; white-space:normal; text-overflow:clip;
+    font-weight:680; line-height:1.3;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-mobile-level {
+    margin:0; border:0; background:var(--td-panel); line-height:1.45;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-location {opacity:1;}
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] #story-reader {
+    border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important;
+  }
+  #compass-v2 .td-immersive.im-paged[data-kind=jp] .im-slide {
+    border:0!important; width:100%; margin-block:0!important;
+    padding:14px 16px 22px!important;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide figure {margin:0;}
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide figcaption {text-align:start; line-height:1.5;}
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide .story-paragraph {
+    font-size:18px!important; line-height:1.95!important; margin:0;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide :is(.story-inline-translation,.story-paragraph-tools) {
+    margin:8px 0 0!important; padding:0!important; border:0!important; background:transparent!important;
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-slide :is(.story-inline-translation summary,.story-paragraph-tools button) {
+    min-height:44px; padding:10px 12px; border-radius:10px; background:var(--td-panel); color:var(--td-text);
+  }
+  #compass-v2 .td-immersive[data-kind=jp] .im-navigation button {width:100%; min-height:44px;}
+}
 </style>
 </body>
 <!-- kanji-data license
