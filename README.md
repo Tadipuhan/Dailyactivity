@@ -1,47 +1,37 @@
-# Tadicoba — Daily Activity
+# Tadicoba · Daily Activity
 
-Tadicoba adalah dashboard aktivitas harian dan ruang belajar bahasa Jepang serta bahasa Inggris. Proyek ini dikemas dalam satu file HTML yang memuat antarmuka, logika, materi, dan sebagian aset. Kamu bisa membukanya di browser atau menerbitkannya sebagai situs statis.
+Tadicoba adalah aplikasi web untuk mencatat aktivitas harian dan belajar bahasa Jepang serta Inggris. Edisi ini dikemas sebagai satu file `index.html` yang dapat dibuka langsung di browser.
 
-## Yang bisa digunakan
+[Situs Tadicoba](https://tadipuhan.github.io/Dailyactivity/)
 
-| Area | Fitur |
-| --- | --- |
-| Dashboard | Agenda harian, pelacakan kebiasaan, rekap bulanan, dan progres belajar |
-| Bahasa Jepang | Dasar hiragana dan katakana, Materi Harian 45 hari, latihan pilihan ganda, referensi kanji dan kotoba, flashcard, cerita, Mode Berpetualang Nao, dan simulasi JLPT N5/N4 |
-| Bahasa Inggris | Materi dan latihan A1–B1, referensi kata kerja dan tata bahasa, serta cerita bacaan |
+## Mulai menggunakan
 
-## Menjalankan proyek
+1. Simpan file HTML dengan nama `index.html`.
+2. Buka file tersebut di browser.
+3. Pilih pelajaran **Bahasa Jepang** atau **Bahasa Inggris**. Gunakan menu aplikasi untuk mengubah pelajaran.
 
-1. Unduh file HTML terbaru. Jika namanya `index(1).html`, ubah menjadi `index.html`.
-2. Buka file tersebut di browser dan pilih Bahasa Jepang atau Bahasa Inggris.
-3. Untuk membuka tampilan Frosted Lavender, pilih **Bahasa Jepang → Materi harian → Baca materi**.
+## Fitur
 
-Proyek tidak memerlukan proses instalasi atau build. Jika Python sudah terpasang dan kamu ingin menjalankannya lewat server lokal, buka terminal di folder yang berisi `index.html` dan jalankan:
+| Bagian | Isi |
+|---|---|
+| Aktivitas harian | Agenda, progres, rekap bulanan, dan absensi latihan. |
+| Bahasa Jepang | Dasar kana, materi 45 hari, kanji dan kosakata N5–N1, kartu belajar, cerita, dan latihan JLPT. |
+| Menyimak Jepang | 34 paket N5/N4 dengan total 170 soal. Pilih paket berdasarkan level, kesulitan, atau ragam bahasa yang tertera. Skor, pembahasan, dan transkrip tersedia setelah latihan. |
+| Bahasa Inggris | Materi dan latihan A1, A2, dan B1, alfabet, kata kerja, kosakata, dan cerita. |
+| Tampilan | Layout responsif, pilihan tema, serta pengaturan furigana pada fitur yang mendukungnya. |
 
-```bash
-python -m http.server 8000
-```
+## Publikasi ke GitHub Pages
 
-Buka `http://localhost:8000/` di browser.
+1. Letakkan `index.html` di folder yang diterbitkan oleh repositori. Gunakan root jika **Settings → Pages** mengarah ke `/ (root)`, atau folder `docs` jika mengarah ke `/docs`.
+2. Commit dan push file. Untuk file HTML Tadicoba yang berukuran sekitar 70 MB, gunakan Git atau GitHub Desktop.
+3. Setelah publikasi selesai, buka alamat GitHub Pages repositori.
 
-## Frosted Lavender di desktop dan mobile
+## Data belajar dan audio
 
-Tombol **Kembali** dan **Materi** berdampingan di kiri atas. Judul menunjukkan hari belajar yang sedang dibuka. Panel **Materi** menyediakan tab **Bagian** untuk berpindah topik dan **Hari** untuk memilih materi harian lain.
+- Pengaturan dan progres disimpan di browser. File lokal dan situs yang dipublikasikan dapat punya data terpisah. Gunakan ekspor atau cadangan pada fitur yang menyediakannya sebelum berpindah perangkat atau membersihkan data situs.
+- Audio Jepang dan Inggris menggunakan fasilitas pembacaan suara browser. Suara yang tersedia bergantung pada browser dan perangkat.
+- Aset utama ditanam di dalam HTML. Beberapa pustaka eksternal dapat memerlukan koneksi internet.
 
-| Desktop | Mobile |
-| --- | --- |
-| Area baca melebar saat panel Materi ditutup. | Panel Materi mengambang di atas bacaan dan menutup setelah bagian atau hari dipilih. |
-| Judul dan navigasi bagian berada di header. | Judul harian mendapat baris sendiri. Tombol Sebelumnya dan Berikutnya berada di bawah judul. |
-| Tabel memanfaatkan lebar area baca. | Tabel lebar dapat digeser ke samping tanpa ikut menggeser halaman. |
+## Mengedit file
 
-Gunakan **Dengarkan** untuk memutar contoh, **Furigana** untuk menampilkan atau menyembunyikan bacaan kanji, dan **Mulai latihan** untuk membuka soal hari yang sedang dipelajari. Pada soal pemahaman bacaan, teks muncul tepat sebelum rangkaian soal yang merujuknya.
-
-## Publikasi di GitHub Pages
-
-Taruh `index.html` di folder yang dipakai sebagai sumber GitHub Pages, misalnya root repositori. Commit dan push perubahan, lalu cek hasil publikasi di tab **Actions**. Jika sumber Pages memakai folder `docs`, gunakan `docs/index.html`.
-
-## Data dan penggunaan offline
-
-- Progres disimpan di browser. Gunakan fitur ekspor dan impor cadangan untuk memindahkan data ke browser atau perangkat lain. Alamat `localhost`, file lokal, dan GitHub Pages dapat memiliki penyimpanan progres terpisah.
-- File utama memuat materi dan aset tersemat. Sebagian fitur atau aset yang mengambil data dari luar tetap membutuhkan koneksi internet.
-- Audio menggunakan suara yang tersedia di browser atau perangkat. Ketersediaan suara bahasa Jepang dapat berbeda antarperangkat.
+Buka `index.html` di VS Code dan simpan salinan sebelum mengedit. File ini memuat HTML, CSS, JavaScript, dan data latihan. Untuk mencari paket Menyimak, gunakan pencarian `const listeningPacks`. Simpan perubahan, lalu muat ulang halaman di browser.
