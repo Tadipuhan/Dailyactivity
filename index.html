@@ -2126,8 +2126,30 @@ const sourceNote=`<p class="caption reference-note">Bahan belajar pilihan; bukan
 n4Page.innerHTML=`<div class="box"><div class="boxhead"><div><h3>166 kanji untuk belajar N4</h3><p class="caption">Arti inti · bacaan pilihan · contoh kata dan hiragana</p></div><span class="badge" id="n4progress"></span></div>${sourceNote}<div class="learning-filters"><label>Cari kanji, arti, atau bacaan<input id="n4search" type="search" placeholder="Contoh: 思, berpikir, おもう"></label><label>Kelompok<select id="n4group"><option value="">Semua kelompok</option>${[...new Set(n4Kanji.map(r=>r.group))].map(g=>'<option>'+escapeHTML(g)+'</option>').join('')}</select></label><label>Penanda<select id="n4status"><option value="">Semua penanda</option>${markerOptions('')}</select></label><button type="button" class="edit-action" id="n4clear">Hapus filter</button></div><p id="n4count" class="notice" role="status"></p><div class="tablewrap kanji-tablewrap"><table class="kanji-table"><caption class="sr-only">Kanji N4</caption><thead><tr><th>No.</th><th>Kanji</th><th>Arti inti</th><th>Bacaan pilihan</th><th>Contoh kata dan arti</th><th>Penanda</th></tr></thead><tbody id="n4rows"></tbody></table></div><p id="n4save" class="notice" role="status">Penanda tersimpan di browser ini. Penanda belajar tidak mencatat absensi.</p></div>`;
 function renderN4(){const search=q('#n4search').value.normalize('NFKC').toLowerCase().trim(),group=q('#n4group').value,status=q('#n4status').value;const rows=n4Kanji.filter(r=>(!search||[r.kanji,r.meaning,r.reading,r.example].join(' ').normalize('NFKC').toLowerCase().includes(search))&&(!group||r.group===group)&&(!status||(n4Marks[r.id]||'new')===status));q('#n4count').textContent=rows.length+' / 166 kanji ditampilkan';q('#n4progress').textContent=n4Kanji.filter(r=>n4Marks[r.id]==='fluent').length+' / 166 ditandai lancar';q('#n4rows').innerHTML=rows.length?rows.map(r=>`<tr><td data-label="No.">N4-${String(r.id).padStart(3,'0')}</td><td class="kanji-character" data-label="Kanji">${r.kanji}</td><td data-label="Arti inti">${escapeHTML(r.meaning)}</td><td data-label="Bacaan pilihan">${escapeHTML(r.reading)}</td><td data-label="Contoh">${escapeHTML(r.example)}</td><td data-label="Penanda"><select data-n4="${r.id}" aria-label="Penanda kanji N4 ${r.kanji}">${markerOptions(n4Marks[r.id]||'new')}</select></td></tr>`).join(''):'<tr><td colspan="6">Tidak ada kanji yang cocok. Hapus filter untuk melihat semua.</td></tr>'}
 ['n4search','n4group','n4status'].forEach(id=>q('#'+id).addEventListener(id==='n4search'?'input':'change',renderN4));q('#n4clear').addEventListener('click',()=>{['n4search','n4group','n4status'].forEach(id=>q('#'+id).value='');renderN4()});q('#n4rows').addEventListener('change',e=>{const el=e.target.closest('[data-n4]');if(!el)return;n4Marks[el.dataset.n4]=el.value;saveLearning(n4Key,n4Marks,q('#n4save'));renderN4()});
-vocabPage.innerHTML=`<div class="box"><div class="boxhead"><div><h3>Kotoba N5–N1</h3><p class="caption">${kotoba.length} kata unik · N3/N2/N1: masing-masing 100 pilihan · bacaan kana · arti Indonesia</p></div><span class="badge" id="vocabprogress"></span></div><p class="note caption">Level merupakan pengelompokan belajar, bukan daftar resmi lengkap. N3, N2, dan N1 masing-masing dimulai dengan 100 kosakata pilihan; daftar ini belum mencakup seluruh kosakata level tersebut. Sebuah kata dapat muncul pada kedua kelompok. Level kosakata tidak selalu sama dengan tingkat kesulitan huruf kanjinya. Bacaan kata di sini mengikuti kata utuh.</p><div class="learning-filters"><label>Cari kata, hiragana, atau arti<input type="search" id="vocabsearch" placeholder="Contoh: 約束, やくそく, janji"></label><label>Level<select id="vocablevel"><option value="">Semua level · N5–N1</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label><label>Penanda<select id="vocabstatus"><option value="">Semua penanda</option>${markerOptions('')}</select></label><button type="button" class="edit-action" id="vocabclear">Hapus filter</button></div><p class="notice" role="status" id="vocabcount"></p><div class="tablewrap kanji-tablewrap"><table class="kanji-table vocab-table"><caption class="sr-only">Kotoba N5 sampai N1</caption><thead><tr><th>Level</th><th>Kata</th><th>Bacaan</th><th>Arti Indonesia</th><th>Kelompok</th><th>Penanda</th></tr></thead><tbody id="vocabrows"></tbody></table></div><p class="notice" role="status" id="vocabsave">Penanda tersimpan di browser ini. Gunakan menu Flashcard untuk menguji ingatan.</p></div>`;
-function renderVocab(){const search=q('#vocabsearch').value.normalize('NFKC').toLowerCase().trim(),level=q('#vocablevel').value,status=q('#vocabstatus').value;const rows=kotoba.filter(r=>(!search||[r.word,r.reading,r.meaning,r.group].join(' ').normalize('NFKC').toLowerCase().includes(search))&&(!level||r.levels.includes(level))&&(!status||(vocabMarks[r.id]||'new')===status));q('#vocabcount').textContent=rows.length+' / '+kotoba.length+' kata ditampilkan';q('#vocabprogress').textContent=kotoba.filter(r=>vocabMarks[r.id]==='fluent').length+' ditandai lancar';q('#vocabrows').innerHTML=rows.length?rows.map(r=>`<tr><td data-label="Level"><span class="badge">${r.levels.join(' / ')}</span></td><td data-label="Kata" class="vocab-word">${escapeHTML(r.word)}</td><td data-label="Bacaan">${escapeHTML(r.reading)}</td><td data-label="Arti">${escapeHTML(r.meaning)}</td><td data-label="Kelompok">${escapeHTML(r.group)}</td><td data-label="Penanda"><select data-vocab="${escapeHTML(r.id)}" aria-label="Penanda kata ${escapeHTML(r.word)}">${markerOptions(vocabMarks[r.id]||'new')}</select></td></tr>`).join(''):'<tr><td colspan="6">Tidak ada kata yang cocok. Coba kata lain atau hapus filter.</td></tr>'}
+vocabPage.innerHTML=`<div class="box"><div class="boxhead"><div><h3>Kotoba N5–N1</h3><p class="caption">${kotoba.length} kata unik · N3/N2/N1: masing-masing 100 pilihan · bacaan kana · arti Indonesia</p></div><span class="badge" id="vocabprogress"></span></div><p class="note caption">Level merupakan pengelompokan belajar, bukan daftar resmi lengkap. N3, N2, dan N1 masing-masing dimulai dengan 100 kosakata pilihan; daftar ini belum mencakup seluruh kosakata level tersebut. Sebuah kata dapat muncul pada kedua kelompok. Level kosakata tidak selalu sama dengan tingkat kesulitan huruf kanjinya. Bacaan kata di sini mengikuti kata utuh.</p><div class="learning-filters"><label>Cari kata, hiragana, atau arti<input type="search" id="vocabsearch" placeholder="Contoh: 約束, やくそく, janji"></label><label>Level<select id="vocablevel"><option value="">Semua level · N5–N1</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label><label>Penanda<select id="vocabstatus"><option value="">Semua penanda</option>${markerOptions('')}</select></label><button type="button" class="edit-action" id="vocabclear">Hapus filter</button></div><div class="kotoba-results-heading"><p class="notice" role="status" id="vocabcount"></p></div><div class="tablewrap kanji-tablewrap kotoba-results"><table class="kanji-table vocab-table" role="table"><caption class="sr-only">Kotoba N5 sampai N1</caption><thead><tr><th>Level</th><th>Kata</th><th>Bacaan</th><th>Arti Indonesia</th><th>Kelompok</th><th>Penanda</th></tr></thead><tbody id="vocabrows" role="rowgroup"></tbody></table></div><p class="notice" role="status" id="vocabsave">Penanda tersimpan di browser ini. Gunakan menu Flashcard untuk menguji ingatan.</p></div>`;
+function renderVocab() {
+  const search = q('#vocabsearch').value.normalize('NFKC').toLowerCase().trim();
+  const level = q('#vocablevel').value;
+  const status = q('#vocabstatus').value;
+  const rows = kotoba.filter(r =>
+    (!search || [r.word, r.reading, r.meaning, r.group].join(' ').normalize('NFKC').toLowerCase().includes(search)) &&
+    (!level || r.levels.includes(level)) &&
+    (!status || (vocabMarks[r.id] || 'new') === status)
+  );
+  q('#vocabcount').textContent = rows.length + ' / ' + kotoba.length + ' kata ditampilkan';
+  q('#vocabprogress').textContent = kotoba.filter(r => vocabMarks[r.id] === 'fluent').length + ' ditandai lancar';
+  q('#vocabrows').innerHTML = rows.length ? rows.map(r => `<tr class="kotoba-entry" role="row">
+    <td class="kotoba-level" role="cell"><span class="badge">${r.levels.join(' / ')}</span></td>
+    <td class="vocab-word" role="cell" lang="ja" translate="no">${escapeHTML(r.word)}</td>
+    <td class="kotoba-reading" role="cell" lang="ja" translate="no">${escapeHTML(r.reading)}</td>
+    <td class="kotoba-meaning" role="cell">${escapeHTML(r.meaning)}</td>
+    <td class="kotoba-group" role="cell">${escapeHTML(r.group)}</td>
+    <td class="kotoba-marker" role="cell"><label>
+      <span class="kotoba-marker-label">Penanda</span>
+      <select data-vocab="${escapeHTML(r.id)}" aria-label="Penanda kata ${escapeHTML(r.word)}">${markerOptions(vocabMarks[r.id] || 'new')}</select>
+    </label></td>
+  </tr>`).join('') : '<tr class="kotoba-empty" role="row"><td role="cell" colspan="6">Tidak ada kata yang cocok. Coba kata lain atau hapus filter.</td></tr>';
+}
 ['vocabsearch','vocablevel','vocabstatus'].forEach(id=>q('#'+id).addEventListener(id==='vocabsearch'?'input':'change',renderVocab));q('#vocabclear').addEventListener('click',()=>{['vocabsearch','vocablevel','vocabstatus'].forEach(id=>q('#'+id).value='');renderVocab()});q('#vocabrows').addEventListener('change',e=>{const el=e.target.closest('[data-vocab]');if(!el)return;vocabMarks[el.dataset.vocab]=el.value;saveLearning(vocabKey,vocabMarks,q('#vocabsave'));renderVocab()});
 // Mixed decks deduplicate overlapping kanji and words while preserving level filters.
 const cardMap=new Map();
@@ -16232,6 +16254,7 @@ html:has(dialog[open],.ad-immersive) #td-reading-switch-floating{display:none}
   const hosts = [
     ['#td-focus-reader .fl-footer-actions','[data-focus="ruby"]'],
     ['#td-study-review header',null],
+    ['#kotobapage .kotoba-results-heading',null],
     ['.td-immersive[data-kind=jp] .im-toolbar',null]
   ];
   function paint() {
@@ -17194,4 +17217,177 @@ new MutationObserver(()=>{if(!active)return;const c=document.documentElement.dat
 #compass-v2 #story-catalog .story-book-open{font-size:13px;line-height:1.5;padding-top:12px;margin-top:12px;min-height:34px}
 @media(max-width:620px){#compass-v2 #story-catalog .story-book-art{aspect-ratio:2.1;max-height:195px}#compass-v2 #story-catalog .story-book-content{padding:16px 18px}#compass-v2 #story-catalog .story-book-jp{font-size:21px;min-height:0;margin-bottom:8px}#compass-v2 #story-catalog .story-book-title{min-height:0;margin-bottom:8px}#compass-v2 #story-catalog .story-book-description{min-height:0;margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){#compass-v2 #story-catalog .story-book-card,#compass-v2 #story-catalog .story-book-art .jp-story-cover{transition:none;transform:none!important}}
-</style></html>
+</style>
+<style id="kotoba-responsive-layout">
+@media screen {
+  #compass-v2 .kotoba-results .vocab-table tr {
+    background: var(--td-panel);
+  }
+  #compass-v2 .kotoba-results .vocab-table tr:nth-child(even) {
+    background: var(--td-alt);
+  }
+  #compass-v2 .kotoba-results .vocab-table td {
+    background: transparent !important;
+    color: var(--td-text) !important;
+  }
+  #compass-v2 .kotoba-results-heading > .td-reading-switch,
+  #compass-v2 .kotoba-marker-label {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 960px) {
+  body:has(#kotobapage:not(.hidden)) :is(#td-reading-switch-floating, #nao-demo) {
+    display: none !important;
+  }
+
+  #compass-v2 #kotobapage > .box,
+  #compass-v2 .kotoba-results {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible;
+  }
+
+  #compass-v2 #kotobapage .learning-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #compass-v2 #kotobapage .learning-filters label:first-child,
+  #compass-v2 #vocabclear {
+    grid-column: 1 / -1;
+  }
+  #compass-v2 #vocabclear {
+    justify-self: end;
+    min-height: 44px;
+  }
+
+  #compass-v2 .kotoba-results-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 14px 0 10px;
+  }
+  #compass-v2 #vocabcount {
+    margin: 0;
+  }
+  #compass-v2 .kotoba-results-heading > .td-reading-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--td-panel);
+    color: var(--td-primary);
+    border-color: var(--td-line);
+  }
+  #compass-v2 .kotoba-results-heading > .td-reading-switch[aria-checked=true] {
+    background: var(--td-soft);
+    border-color: var(--td-primary);
+  }
+
+  #compass-v2 .kotoba-results .vocab-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #compass-v2 .kotoba-results .vocab-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #compass-v2 #vocabrows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #compass-v2 .kotoba-results .vocab-table :is(.kotoba-entry, .kotoba-empty) {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--td-line);
+    border-radius: 14px;
+    background: var(--td-panel);
+  }
+  #compass-v2 .kotoba-results .kotoba-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "word level" "reading level" "meaning meaning" "group group" "marker marker";
+    column-gap: 8px;
+  }
+  #compass-v2 .kotoba-results .kotoba-empty {
+    display: block;
+  }
+  #compass-v2 .kotoba-results .vocab-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  #compass-v2 .kotoba-results .vocab-table td::before {
+    content: none;
+  }
+  #compass-v2 .kotoba-results .kotoba-level {
+    grid-area: level;
+    justify-self: end;
+    align-self: start;
+  }
+  #compass-v2 .kotoba-results .kotoba-level .badge {
+    padding: 4px 8px;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+  #compass-v2 .kotoba-results .vocab-word {
+    grid-area: word;
+    font-size: 24px;
+    line-height: 1.55;
+  }
+  #compass-v2 .kotoba-results .kotoba-reading {
+    grid-area: reading;
+    color: var(--td-muted) !important;
+    font-size: 14px;
+  }
+  #compass-v2 .kotoba-results .kotoba-meaning {
+    grid-area: meaning;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  #compass-v2 .kotoba-results .kotoba-group {
+    grid-area: group;
+    color: var(--td-muted) !important;
+    font-size: 12px;
+  }
+  #compass-v2 .kotoba-results .kotoba-marker {
+    grid-area: marker;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--td-line);
+  }
+  #compass-v2 .kotoba-marker label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  #compass-v2 .kotoba-marker-label {
+    display: block;
+    color: var(--td-muted);
+    font-size: 12px;
+  }
+  #compass-v2 .kotoba-marker select {
+    flex: 1 1 150px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+  }
+  #compass-v2 #kotobapage :is(input[type=search], select) {
+    font-size: 16px !important;
+  }
+}
+</style>
+</html>
